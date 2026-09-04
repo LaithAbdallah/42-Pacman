@@ -29,11 +29,11 @@ class Configuration:
             try:
 
                 if key == "highscore_filename":
-                    if type(value) == str:
+                    if type(value) is str:
                         cls.config[key.lower()] = value
 
                 else:
-                    if type(value) == int:
+                    if type(value) is int:
                         cls.config[key.lower()] = value
 
             except KeyError:

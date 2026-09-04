@@ -4,20 +4,24 @@ from configuration import Configuration
 from typing import Any
 from menu import create_menu
 
-def run_game(keys: dict[str, Any]) -> None:
 
+def run_game(keys: dict[str, Any]) -> None:
 
     pygame.init()
     window = pygame.display.set_mode((1920, 1080))
     pygame.display.set_caption("Pacman")
 
     running = True
+    state = "main"
+    idx = 0
+
     while running:
 
-        create_menu(window)
+        running, state, idx = create_menu(window, state, idx)
+        pygame.display.update()
 
-    pygame.display.update()
     pygame.quit()
+
 
 def main() -> None:
 
@@ -27,6 +31,7 @@ def main() -> None:
 
     Configuration.load_config()
     run_game(Configuration.config)
+
 
 if __name__ == '__main__':
     main()

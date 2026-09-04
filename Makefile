@@ -1,6 +1,7 @@
 install:
-	pip install -q pygame
+	pip install -q pygame-ce commentjson flake8 mypy
 	pip install -q mazegenerator-2.1.0-py3-none-any.whl
+
 
 run: install
 	python3 pac-man.py config.json
