@@ -1,11 +1,13 @@
 import pygame
 from assets import MENU_IMAGES
+from commentjson import load, JSONLibraryException
 
 
 def create_menu(window: pygame.Surface, state: str,
                 selected_idx: int) -> tuple[bool, str, int]:
 
     running = True
+    font = pygame.font.Font(None, 32)
 
     for event in pygame.event.get():
 
@@ -68,7 +70,51 @@ def create_menu(window: pygame.Surface, state: str,
     window.blit(MENU_IMAGES['scoreboard_img'], (1450, 230))
     window.blit(MENU_IMAGES['border_img'], (1450, 310))
 
+    highscores = read_highscores()
+    order = 1
+    x, y = (1475, 300)
+
+    for key, value in highscores.items():
+
+        text = font.render(f"{order}. {key}:    {value}",
+                           True, (128, 128, 128))
+        y += 30
+        order += 1
+        window.blit(text, (x, y))
+
     if state == "controls":
         window.blit(MENU_IMAGES['controls_window'], (540, 340))
 
     return running, state, selected_idx
+
+
+def read_highscores() -> dict[str, int]:
+
+    highscores = dict()
+    data = dict()
+
+    try:
+        with open('highscores.json', 'r') as file:
+            data = load(file)
+    except FileNotFoundError:
+        print("highscores.json file doesn't exist. Make sure to have one.")
+    except JSONLibraryException:
+        print("Wrong JSON format in highscores.json. Make sure to fix it.")
+
+    for key, value in data.items():
+
+        if len(key) <= 10:
+
+            valid = True
+            for char in key:
+
+                if not char.isspace() and not char.isalnum():
+                    valid = False
+
+            if valid:
+                highscores[key] = value
+
+    highscores = dict(sorted(highscores.items(),
+                             key=lambda item: item[1], reverse=True))
+
+    return highscores

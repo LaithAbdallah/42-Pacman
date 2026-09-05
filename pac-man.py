@@ -30,7 +30,7 @@ def main() -> None:
         return
 
     Configuration.load_config()
-    run_game(Configuration.config)
+    run_game(Configuration.specs)
 
 
 if __name__ == '__main__':

@@ -1,10 +1,9 @@
-from commentjson import load
+from commentjson import load, JSONLibraryException
 
 
 class Configuration:
 
-    config: dict[str, int | str] = {
-        "highscore_filename": "highscores.txt",
+    specs: dict[str, int | str] = {
         "lives": 3,
         "pacgum": 42,
         "points_per_pacgum": 10,
@@ -21,20 +20,18 @@ class Configuration:
         try:
             with open('config.json', 'r') as file:
                 data = load(file)
-        except Exception:
-            print("Wrong Json Format. Clamping to safe defaults")
+        except FileNotFoundError:
+            print("Config file doesn't exist. Clamping to safe defaults.")
+        except JSONLibraryException:
+            print("Wrong JSON format in config.json."
+                  " Clamping to safe defaults.")
 
         for key, value in data.items():
 
             try:
 
-                if key == "highscore_filename":
-                    if type(value) is str:
-                        cls.config[key.lower()] = value
-
-                else:
-                    if type(value) is int:
-                        cls.config[key.lower()] = value
+                if type(value) is int:
+                    cls.specs[key.lower()] = value
 
             except KeyError:
                 pass
