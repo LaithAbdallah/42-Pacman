@@ -7,7 +7,6 @@ def create_menu(window: pygame.Surface, state: str,
                 selected_idx: int) -> tuple[bool, str, int]:
 
     running = True
-    font = pygame.font.Font(None, 32)
 
     for event in pygame.event.get():
 
@@ -70,17 +69,7 @@ def create_menu(window: pygame.Surface, state: str,
     window.blit(MENU_IMAGES['scoreboard_img'], (1450, 230))
     window.blit(MENU_IMAGES['border_img'], (1450, 310))
 
-    highscores = read_highscores()
-    order = 1
-    x, y = (1475, 300)
-
-    for key, value in highscores.items():
-
-        text = font.render(f"{order}. {key}:    {value}",
-                           True, (128, 128, 128))
-        y += 30
-        order += 1
-        window.blit(text, (x, y))
+    display_highscores(window)
 
     if state == "controls":
         window.blit(MENU_IMAGES['controls_window'], (540, 340))
@@ -88,7 +77,7 @@ def create_menu(window: pygame.Surface, state: str,
     return running, state, selected_idx
 
 
-def read_highscores() -> dict[str, int]:
+def display_highscores(window: pygame.Surface) -> None:
 
     highscores = dict()
     data = dict()
@@ -117,4 +106,16 @@ def read_highscores() -> dict[str, int]:
     highscores = dict(sorted(highscores.items(),
                              key=lambda item: item[1], reverse=True))
 
-    return highscores
+    font = pygame.font.Font(None, 42)
+    order = 1
+    x, y = (1475, 300)
+
+    for key, value in highscores.items():
+
+        if order < 11:
+
+            text = font.render(f"{order}. {key}:    {value}",
+                               True, (128, 128, 128))
+            y += 40
+            order += 1
+            window.blit(text, (x, y))
