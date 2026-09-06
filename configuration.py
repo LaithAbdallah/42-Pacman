@@ -5,7 +5,6 @@ class Configuration:
 
     specs: dict[str, int | str] = {
         "lives": 3,
-        "pacgum": 42,
         "points_per_pacgum": 10,
         "points_per_super_pacgum": 50,
         "points_per_ghost": 200,
