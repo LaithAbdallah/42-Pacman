@@ -28,20 +28,16 @@ def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
     return available
 
 
-def display_maze(window: pygame.Surface, maze: list[list[int]]):
+def display_maze(window: pygame.Surface, maze: list[list[int]]) -> None:
 
-    postion: dict = {}
     y = 96
-    window.blit(GAME_IMAGES["background"])
+    window.blit(GAME_IMAGES["background"], (0, 0))
     for row in maze:
         y += 32
         x = 416
         for clo in row:
-            if clo != 0:
-                postion[(x, y)] = 1
             window.blit(GAME_IMAGES[f"{clo}"], (x, y))
             x += 32
-    return postion
 
 y = 128
 x = 416
@@ -52,11 +48,12 @@ def movement(window: pygame.Surface, maze: list[list[int]]):
     global y
     speed = 32
 
+    display_maze(window, maze)
     available = get_available_cells(maze)
     row = (y - 128) // 32
     column = (x - 416) // 32
     idx = row * 35 + column
-
+    
     window.blit(GAME_IMAGES["pacman"], (x, y))
 
     for event in pygame.event.get():
@@ -64,22 +61,35 @@ def movement(window: pygame.Surface, maze: list[list[int]]):
 
             if event.key in (pygame.K_UP, pygame.K_w) and y > 128:
 
-                if available[idx][0]:
+                while available[idx][0]:
                     y -= speed
+                    row = (y - 128) // 32
+                    column = (x - 416) // 32
+                    idx = row * 35 + column
+                    
 
             elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 768 - speed:
 
-                if available[idx][2]:
+                while available[idx][2]:
                     y += speed
+                    row = (y - 128) // 32
+                    column = (x - 416) // 32
+                    idx = row * 35 + column
 
             elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 416:
 
-                if available[idx][3]:
+                while available[idx][3]:
                     x -= speed
+                    row = (y - 128) // 32
+                    column = (x - 416) // 32
+                    idx = row * 35 + column
 
             elif event.key in (pygame.K_RIGHT, pygame.K_d) and x < 1536 - speed:
 
-                if available[idx][1]:
+                while available[idx][1]:
                     x += speed
+                    row = (y - 128) // 32
+                    column = (x - 416) // 32
+                    idx = row * 35 + column
 
 
