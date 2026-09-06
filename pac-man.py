@@ -3,6 +3,8 @@ from sys import argv
 from configuration import Configuration
 from typing import Any
 from menu import create_menu
+from assets import GAME_IMAGES
+from game import create_maze, display_maze
 
 
 def run_game(keys: dict[str, Any]) -> None:
@@ -14,10 +16,15 @@ def run_game(keys: dict[str, Any]) -> None:
     running = True
     state = "main"
     idx = 0
+    maze = create_maze()
+    postion = {}
 
     while running:
 
-        running, state, idx = create_menu(window, state, idx)
+        running, state, idx = create_menu(window, state, idx, maze)
+        if state == "game":
+            
+            postion = display_maze(window, maze)
         pygame.display.update()
 
     pygame.quit()

@@ -1,10 +1,13 @@
 import pygame
-from assets import MENU_IMAGES
+from assets import MENU_IMAGES, GAME_IMAGES
 from commentjson import load, JSONLibraryException
+from game import display_maze
 
+y = 136
+x = 424
 
 def create_menu(window: pygame.Surface, state: str,
-                selected_idx: int) -> tuple[bool, str, int]:
+                selected_idx: int, maze) -> tuple[bool, str, int]:
 
     running = True
 
@@ -25,7 +28,8 @@ def create_menu(window: pygame.Surface, state: str,
                 if event.key in (pygame.K_SPACE, pygame.K_RETURN):
 
                     if selected_idx == 0:
-                        pass
+                        state = "game"
+                        return running, state, selected_idx
                     elif selected_idx == 1:
                         state = "controls"
                     elif selected_idx == 2:
@@ -39,37 +43,68 @@ def create_menu(window: pygame.Surface, state: str,
                 if event.key in (pygame.K_SPACE, pygame.K_RETURN):
                     state = "main"
 
-    window.blit(MENU_IMAGES['background'], (0, 0))
+            # elif state == "game":
+            #     global x, y
+            #     window.blit(GAME_IMAGES["background"])
+            #     window.blit(GAME_IMAGES["pacman"], (x, y))
+            #     pos = display_maze(window, maze)
 
-    if selected_idx == 0:
-        window.blit(MENU_IMAGES['selected_start_img'], (50, 250))
-    else:
-        window.blit(MENU_IMAGES['start_img'], (50, 250))
+            #     if event.key in (pygame.K_UP, pygame.K_w):
+            #         if (y - 8) % 32 == 0:
+            #             try:
+            #                 if pos[(x, y - 8)]:
+            #                     y -= 8
+            #             except KeyError:
+            #                 pass
 
-    if selected_idx == 1:
-        window.blit(MENU_IMAGES['selected_controls_img'], (50, 370))
-    else:
-        window.blit(MENU_IMAGES['controls_img'], (50, 370))
+            #         else:
+            #             y -= 8
 
-    if selected_idx == 2:
-        window.blit(MENU_IMAGES['selected_cheat_img'], (50, 490))
-    else:
-        window.blit(MENU_IMAGES['cheat_img'], (50, 490))
+            #         window.blit(GAME_IMAGES["pacman"], (x, y))
 
-    if selected_idx == 3:
-        window.blit(MENU_IMAGES['selected_settings_img'], (50, 610))
-    else:
-        window.blit(MENU_IMAGES['settings_img'], (50, 610))
 
-    if selected_idx == 4:
-        window.blit(MENU_IMAGES['selected_quit_img'], (50, 730))
-    else:
-        window.blit(MENU_IMAGES['quit_img'], (50, 730))
+            #     if event.key in (pygame.K_DOWN, pygame.K_s):
+            #         if (y + 8) % 32 == 0:
+            #             if pos[(x, y + 8)]:
+            #                 y += 8
+            #                 window.blit(GAME_IMAGES["pacman"], (x, y))
+            #     else:
+            #         y += 8
 
-    window.blit(MENU_IMAGES['scoreboard_img'], (1450, 230))
-    window.blit(MENU_IMAGES['border_img'], (1450, 310))
 
-    display_highscores(window)
+ 
+    if state != "game":
+        window.blit(MENU_IMAGES['background'], (0, 0))
+
+        if selected_idx == 0:
+            window.blit(MENU_IMAGES['selected_start_img'], (50, 250))
+        else:
+            window.blit(MENU_IMAGES['start_img'], (50, 250))
+
+        if selected_idx == 1:
+            window.blit(MENU_IMAGES['selected_controls_img'], (50, 370))
+        else:
+            window.blit(MENU_IMAGES['controls_img'], (50, 370))
+
+        if selected_idx == 2:
+            window.blit(MENU_IMAGES['selected_cheat_img'], (50, 490))
+        else:
+            window.blit(MENU_IMAGES['cheat_img'], (50, 490))
+
+        if selected_idx == 3:
+            window.blit(MENU_IMAGES['selected_settings_img'], (50, 610))
+        else:
+            window.blit(MENU_IMAGES['settings_img'], (50, 610))
+
+        if selected_idx == 4:
+            window.blit(MENU_IMAGES['selected_quit_img'], (50, 730))
+        else:
+            window.blit(MENU_IMAGES['quit_img'], (50, 730))
+
+        window.blit(MENU_IMAGES['scoreboard_img'], (1450, 230))
+        window.blit(MENU_IMAGES['border_img'], (1450, 310))
+
+        display_highscores(window)
 
     if state == "controls":
         window.blit(MENU_IMAGES['controls_window'], (540, 340))

@@ -31,3 +31,29 @@ MENU_IMAGES = {
     'selected_quit_img': selected_quit_img, 'scoreboard_img': scoreboard_img,
     'border_img': border_img
 }
+
+game_background = pygame.image.load('assets/game/background.jpg')
+g_0 = pygame.image.load("assets/game/0.png")
+g_1 = pygame.image.load("assets/game/1.png")
+g_2 = pygame.image.load("assets/game/2.png")
+g_3 = pygame.image.load("assets/game/3.png")
+g_4 = pygame.image.load("assets/game/4.png")
+g_5 = pygame.image.load("assets/game/5.png")
+g_6 = pygame.image.load("assets/game/6.png")
+g_7 = pygame.image.load("assets/game/7.png")
+g_8 = pygame.image.load("assets/game/8.png")
+g_9 = pygame.image.load("assets/game/9.png")
+g_10 = pygame.image.load("assets/game/10.png")
+g_11 = pygame.image.load("assets/game/11.png")
+g_12 = pygame.image.load("assets/game/12.png")
+g_13 = pygame.image.load("assets/game/13.png")
+g_14 = pygame.image.load("assets/game/14.png")
+g_15 = pygame.image.load("assets/game/15.png")
+pacman = pygame.image.load("assets/game/pacman.jpeg")
+
+GAME_IMAGES = {
+    "background": game_background, "0": g_0, "1": g_1, "2": g_2,
+    "3": g_3, "4": g_4, "5": g_5, "6": g_6, "7": g_7, "8": g_8,
+    "9": g_9, "10": g_10, "11": g_11, "12": g_12, "13": g_13,
+    "14": g_14, "15": g_15, "pacman": pacman
+}
