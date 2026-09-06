@@ -3,7 +3,7 @@ from sys import argv
 from configuration import Configuration
 from typing import Any
 from menu import create_menu
-from game import create_maze, movement
+from game import movement, create_maze
 
 
 def run_game(keys: dict[str, Any]) -> None:
@@ -17,12 +17,11 @@ def run_game(keys: dict[str, Any]) -> None:
     idx = 0
     maze = create_maze()
 
-
     while running:
 
-        running, state, idx = create_menu(window, state, idx, maze)
+        running, state, idx = create_menu(window, state, idx)
         if state == "game":
-            movement(window, maze)
+            running = movement(window, maze)
         pygame.display.update()
 
     pygame.quit()

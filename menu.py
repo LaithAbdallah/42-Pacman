@@ -5,7 +5,7 @@ from game import display_maze
 
 
 def create_menu(window: pygame.Surface, state: str,
-                selected_idx: int, maze) -> tuple[bool, str, int]:
+                selected_idx: int) -> tuple[bool, str, int]:
 
     running = True
 

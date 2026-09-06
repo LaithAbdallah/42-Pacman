@@ -42,11 +42,12 @@ def display_maze(window: pygame.Surface, maze: list[list[int]]) -> None:
 y = 128
 x = 416
 
-def movement(window: pygame.Surface, maze: list[list[int]]):
+def movement(window: pygame.Surface, maze: list[list[int]]) -> bool:
 
     global x
     global y
     speed = 32
+    running = True
 
     display_maze(window, maze)
     available = get_available_cells(maze)
@@ -78,3 +79,8 @@ def movement(window: pygame.Surface, maze: list[list[int]]):
 
                 if available[idx][1]:
                     x += speed
+
+        elif event.type == pygame.QUIT:
+            running = False
+
+    return running
