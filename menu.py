@@ -3,8 +3,6 @@ from assets import MENU_IMAGES, GAME_IMAGES
 from commentjson import load, JSONLibraryException
 from game import display_maze
 
-y = 136
-x = 424
 
 def create_menu(window: pygame.Surface, state: str,
                 selected_idx: int, maze) -> tuple[bool, str, int]:
@@ -43,36 +41,6 @@ def create_menu(window: pygame.Surface, state: str,
                 if event.key in (pygame.K_SPACE, pygame.K_RETURN):
                     state = "main"
 
-            # elif state == "game":
-            #     global x, y
-            #     window.blit(GAME_IMAGES["background"])
-            #     window.blit(GAME_IMAGES["pacman"], (x, y))
-            #     pos = display_maze(window, maze)
-
-            #     if event.key in (pygame.K_UP, pygame.K_w):
-            #         if (y - 8) % 32 == 0:
-            #             try:
-            #                 if pos[(x, y - 8)]:
-            #                     y -= 8
-            #             except KeyError:
-            #                 pass
-
-            #         else:
-            #             y -= 8
-
-            #         window.blit(GAME_IMAGES["pacman"], (x, y))
-
-
-            #     if event.key in (pygame.K_DOWN, pygame.K_s):
-            #         if (y + 8) % 32 == 0:
-            #             if pos[(x, y + 8)]:
-            #                 y += 8
-            #                 window.blit(GAME_IMAGES["pacman"], (x, y))
-            #     else:
-            #         y += 8
-
-
- 
     if state != "game":
         window.blit(MENU_IMAGES['background'], (0, 0))
 

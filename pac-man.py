@@ -4,7 +4,7 @@ from configuration import Configuration
 from typing import Any
 from menu import create_menu
 from assets import GAME_IMAGES
-from game import create_maze, display_maze
+from game import create_maze, movement
 
 
 def run_game(keys: dict[str, Any]) -> None:
@@ -23,8 +23,7 @@ def run_game(keys: dict[str, Any]) -> None:
 
         running, state, idx = create_menu(window, state, idx, maze)
         if state == "game":
-            
-            postion = display_maze(window, maze)
+            movement(window, maze)
         pygame.display.update()
 
     pygame.quit()
