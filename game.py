@@ -11,6 +11,23 @@ def create_maze() -> list[list[int]]:
     return cells
 
 
+def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
+
+    available = []
+    open_walls = {
+        0: [1, 1, 1, 1], 1: [0, 1, 1, 1], 2: [1, 0, 1, 1], 3: [0, 0, 1, 1],
+        4: [1, 1, 0, 1], 5: [0, 1, 0, 1], 6: [1, 0, 0, 1], 7: [0, 0, 0, 1],
+        8: [1, 1, 1, 0], 9: [0, 1, 1, 0], 10: [1, 0, 1, 0], 11: [0, 0, 1, 0],
+        12: [1, 1, 0, 0], 13: [0, 1, 0, 0], 14: [1, 0, 0, 0], 15: [0, 0, 0, 0]
+    }
+
+    for row in cells:
+        for cell in row:
+            available.append(open_walls[cell])
+
+    return available
+
+
 def display_maze(window: pygame.Surface, maze: list[list[int]]):
 
     postion: dict = {}
@@ -26,58 +43,43 @@ def display_maze(window: pygame.Surface, maze: list[list[int]]):
             x += 32
     return postion
 
-
-y = 136
-x = 424
-
+y = 128
+x = 416
 
 def movement(window: pygame.Surface, maze: list[list[int]]):
 
     global x
     global y
+    speed = 32
 
-    postions = display_maze(window, maze)
+    available = get_available_cells(maze)
+    row = (y - 128) // 32
+    column = (x - 416) // 32
+    idx = row * 35 + column
 
     window.blit(GAME_IMAGES["pacman"], (x, y))
-    keys = pygame.key.get_pressed()
 
-    if keys[pygame.K_UP] or keys[pygame.K_w]:
-        if (y - 1) % 32 == 0:
-            try:
-                if postions[(x, y - 1)]:
-                    pass
+    for event in pygame.event.get():
+        if event.type == pygame.KEYDOWN:
 
-            except KeyError:
-                y -= 1
-        else:
-            y -= 1
+            if event.key in (pygame.K_UP, pygame.K_w) and y > 128:
 
-    elif keys[pygame.K_DOWN] or keys[pygame.K_s]:
-        if (y + 1) % 32 == 0:
-            try:
-                if postions[(x, y + 1)]:
-                    pass
-            except KeyError:
-                y += 1
-        else:
-            y += 1
+                if available[idx][0]:
+                    y -= speed
 
-    elif keys[pygame.K_LEFT] or keys[pygame.K_a]:
-        if (x - 1) % 32 == 0:
-            try:
-                if postions[(x - 1, y)]:
-                    pass
-            except KeyError:
-                x -= 1
-        else:
-            x -= 1
+            elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 768 - speed:
 
-    elif keys[pygame.K_RIGHT] or keys[pygame.K_d]:
-        if (x + 1) % 32 == 0:
-            try:
-                if postions[(x + 1, y)]:
-                    pass
-            except KeyError:
-                x += 1
-        else:
-            x += 1
+                if available[idx][2]:
+                    y += speed
+
+            elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 416:
+
+                if available[idx][3]:
+                    x -= speed
+
+            elif event.key in (pygame.K_RIGHT, pygame.K_d) and x < 1536 - speed:
+
+                if available[idx][1]:
+                    x += speed
+
+
