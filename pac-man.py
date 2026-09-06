@@ -3,7 +3,6 @@ from sys import argv
 from configuration import Configuration
 from typing import Any
 from menu import create_menu
-from assets import GAME_IMAGES
 from game import create_maze, movement
 
 
@@ -17,7 +16,7 @@ def run_game(keys: dict[str, Any]) -> None:
     state = "main"
     idx = 0
     maze = create_maze()
-    postion = {}
+
 
     while running:
 

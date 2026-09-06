@@ -61,35 +61,20 @@ def movement(window: pygame.Surface, maze: list[list[int]]):
 
             if event.key in (pygame.K_UP, pygame.K_w) and y > 128:
 
-                while available[idx][0]:
+                if available[idx][0]:
                     y -= speed
-                    row = (y - 128) // 32
-                    column = (x - 416) // 32
-                    idx = row * 35 + column
-                    
 
             elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 768 - speed:
 
-                while available[idx][2]:
+                if available[idx][2]:
                     y += speed
-                    row = (y - 128) // 32
-                    column = (x - 416) // 32
-                    idx = row * 35 + column
 
             elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 416:
 
-                while available[idx][3]:
+                if available[idx][3]:
                     x -= speed
-                    row = (y - 128) // 32
-                    column = (x - 416) // 32
-                    idx = row * 35 + column
 
             elif event.key in (pygame.K_RIGHT, pygame.K_d) and x < 1536 - speed:
 
-                while available[idx][1]:
+                if available[idx][1]:
                     x += speed
-                    row = (y - 128) // 32
-                    column = (x - 416) // 32
-                    idx = row * 35 + column
-
-
