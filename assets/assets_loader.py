@@ -49,11 +49,17 @@ g_12 = pygame.image.load("assets/game/12.png")
 g_13 = pygame.image.load("assets/game/13.png")
 g_14 = pygame.image.load("assets/game/14.png")
 g_15 = pygame.image.load("assets/game/15.png")
-pacman = pygame.image.load("assets/game/pacman.jpeg")
+pacman_up = pygame.image.load("assets/game/pacman_up.png")
+pacman_down = pygame.image.load("assets/game/pacman_down.png")
+pacman_left = pygame.image.load("assets/game/pacman_left.png")
+pacman_right = pygame.image.load("assets/game/pacman_right.png")
+
 
 GAME_IMAGES = {
     "background": game_background, "0": g_0, "1": g_1, "2": g_2,
     "3": g_3, "4": g_4, "5": g_5, "6": g_6, "7": g_7, "8": g_8,
     "9": g_9, "10": g_10, "11": g_11, "12": g_12, "13": g_13,
-    "14": g_14, "15": g_15, "pacman": pacman
+    "14": g_14, "15": g_15, "pacman_up": pacman_up,
+    "pacman_down": pacman_down, "pacman_left": pacman_left,
+    "pacman_right": pacman_right
 }
