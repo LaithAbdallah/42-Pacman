@@ -4,6 +4,7 @@ from configuration import Configuration
 from typing import Any
 from menu import create_menu
 from game import movement, create_maze
+from assets import BACKGROUNDS
 
 
 def run_game(keys: dict[str, Any]) -> None:
@@ -16,12 +17,14 @@ def run_game(keys: dict[str, Any]) -> None:
     state = "main"
     idx = 0
     maze = create_maze()
+    x, y = 416, 128
 
     while running:
 
         running, state, idx = create_menu(window, state, idx)
         if state == "game":
-            running = movement(window, maze)
+            window.blit(BACKGROUNDS['11'], (0, 0))  # 7 9 11 12 17
+            x , y, running = movement(window, maze, x, y)
         pygame.display.update()
 
     pygame.quit()

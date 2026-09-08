@@ -8,7 +8,7 @@ def create_maze() -> list[list[int]]:
     maze = MazeGenerator((35, 20), False, (0, 0), (-1, -1), 0)
     cells = maze.maze
 
-    return cell
+    return cells
 
 def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
 
@@ -30,7 +30,6 @@ def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
 def display_maze(window: pygame.Surface, maze: list[list[int]]) -> None:
 
     y = 96
-    window.blit(GAME_IMAGES["background"], (0, 0))
     for row in maze:
         y += 32
         x = 416
@@ -38,13 +37,16 @@ def display_maze(window: pygame.Surface, maze: list[list[int]]) -> None:
             window.blit(GAME_IMAGES[f"{clo}"], (x, y))
             x += 32
 
-y = 128
-x = 416
 
-def movement(window: pygame.Surface, maze: list[list[int]]) -> bool:
+def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
 
-    global x
-    global y
+    pacman = ["pacman_up", "pacman_down", "pacman_left", "pacman_right"]
+    window.blit(GAME_IMAGES[pacman[idx]], (x, y))
+
+
+def movement(window: pygame.Surface, maze: list[list[int]],
+             x: int, y: int) -> tuple[int, int, bool]:
+
     speed = 32
     running = True
 
@@ -54,39 +56,36 @@ def movement(window: pygame.Surface, maze: list[list[int]]) -> bool:
     column = (x - 416) // 32
     idx = row * 35 + column
 
-    pacman = ["pacman_up", "pacman_down", "pacman_left", "pacman_right"]
-    pacman_idx = 3
-    window.blit(GAME_IMAGES[pacman[pacman_idx]], (x, y))
-
-
     for event in pygame.event.get():
         if event.type == pygame.KEYDOWN:
 
             if event.key in (pygame.K_UP, pygame.K_w) and y > 128:
 
                 if available[idx][0]:
-                    pacman_idx = 0
+                    draw_pacman(window, 0, x, y)
                     y -= speed
 
             elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 768 - speed:
 
                 if available[idx][2]:
-                    pacman_idx = 1
+                    draw_pacman(window, 1, x, y)
                     y += speed
 
             elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 416:
 
                 if available[idx][3]:
-                    pacman_idx = 2
+                    draw_pacman(window, 2, x, y)
                     x -= speed
 
             elif event.key in (pygame.K_RIGHT, pygame.K_d) and x < 1536 - speed:
 
                 if available[idx][1]:
-                    pacman_idx = 3
+                    draw_pacman(window, 3, x, y)
                     x += speed
 
         elif event.type == pygame.QUIT:
             running = False
 
-    return running
+        pygame.display.update()
+
+    return x, y, running
