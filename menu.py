@@ -1,7 +1,6 @@
 import pygame
-from assets import MENU_IMAGES, GAME_IMAGES
+from assets import MENU_IMAGES
 from commentjson import load, JSONLibraryException
-from game import display_maze
 
 
 def create_menu(window: pygame.Surface, state: str,

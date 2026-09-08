@@ -1,6 +1,16 @@
 import pygame
 from mazegenerator import MazeGenerator
 from assets import GAME_IMAGES
+from typing import Any
+from time import time
+
+pacman_idx = 3
+score = 0
+
+
+def count_time(first_time, second_time) -> int:
+
+    return int(second_time - first_time)
 
 
 def create_maze() -> list[list[int]]:
@@ -9,6 +19,7 @@ def create_maze() -> list[list[int]]:
     cells = maze.maze
 
     return cells
+
 
 def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
 
@@ -27,15 +38,79 @@ def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
     return available
 
 
-def display_maze(window: pygame.Surface, maze: list[list[int]]) -> None:
+def display_maze(window: pygame.Surface, maze: list[list[int]],
+                 coins: dict[tuple[int, int], int],
+                 super_pacgums: list[tuple[int, int]]) -> None:
 
-    y = 96
+    y = 108
     for row in maze:
-        y += 32
-        x = 416
-        for clo in row:
-            window.blit(GAME_IMAGES[f"{clo}"], (x, y))
-            x += 32
+        y += 48
+        x = 288
+        for cell in row:
+            window.blit(GAME_IMAGES[f'{cell}'], (x, y))
+            if coins[(x, y)]:
+                window.blit(GAME_IMAGES['coin'], (x, y))
+            elif (x, y) in super_pacgums:
+                window.blit(GAME_IMAGES['super'], (x, y))
+            x += 48
+
+
+def draw_pacgums(maze: list[list[int]]) -> dict[Any, Any]:
+
+    pacgums = dict()
+    super_pacgums = draw_super(maze)
+    total_pacgums = 0
+    y = 108
+
+    for row in maze:
+
+        y += 48
+        x = 288
+        for cell in row:
+
+            if cell != 15 and (x, y) not in super_pacgums:
+                pacgums[(x, y)] = 1
+                total_pacgums += 1
+            else:
+                pacgums[(x, y)] = 0
+            x += 48
+
+    pacgums['total_pacgums'] = total_pacgums
+    pacgums['super'] = super_pacgums
+    return pacgums
+
+
+def draw_super(maze: list[list[int]]) -> list[tuple[int, int]]:
+
+    super_pacgums = []
+    y = 108
+
+    for row in range(len(maze)):
+
+        y += 48
+        x = 288
+        for cell in range(len(maze[row])):
+
+            if (row, cell) in [(0, 0), (0, 27), (15, 0), (15, 27)]:
+                super_pacgums.append((x, y))
+            x += 48
+
+    return super_pacgums
+
+
+def consume_pacgum(keys: dict[str, int], pacgums: dict[Any, Any],
+                   x: int, y: int) -> dict[Any, Any]:
+
+    global score
+    if pacgums[(x, y)]:
+        score += keys['points_per_pacgum']
+        pacgums[(x, y)] = 0
+
+    elif (x, y) in pacgums['super']:
+        score += keys['points_per_super_pacgum']
+        pacgums['super'].remove((x, y))
+
+    return pacgums
 
 
 def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
@@ -45,47 +120,72 @@ def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
 
 
 def movement(window: pygame.Surface, maze: list[list[int]],
-             x: int, y: int) -> tuple[int, int, bool]:
+             x: int, y: int, pacgums: dict[Any, Any],
+             keys: dict[str, int], start_time) -> tuple[int, int, bool]:
 
-    speed = 32
+    global score
+    global pacman_idx
+    speed = 48
     running = True
+    font = pygame.font.Font(GAME_IMAGES['font'], 28)
+    score_text = font.render(f'Score:{score}', True, (242, 221, 176))
+    window.blit(score_text, (288, 128))
 
-    display_maze(window, maze)
+    current_time = count_time(start_time, time())
+    max_time = keys['level_max_time']
+    if max_time - current_time == 0:
+        running = False
+        return x, y, running
+    time_text = font.render(f'Time\n {max_time - current_time}', True,
+                            (38, 26, 18))
+    window.blit(time_text, (905, 32))
+
+    display_maze(window, maze, pacgums, pacgums['super'])
+    draw_pacman(window, pacman_idx, x, y)
+
     available = get_available_cells(maze)
-    row = (y - 128) // 32
-    column = (x - 416) // 32
-    idx = row * 35 + column
+    row = (y - 156) // 48
+    column = (x - 288) // 48
+    idx = row * 28 + column
 
     for event in pygame.event.get():
         if event.type == pygame.KEYDOWN:
 
-            if event.key in (pygame.K_UP, pygame.K_w) and y > 128:
+            if event.key in (pygame.K_UP, pygame.K_w) and y > 156:
 
                 if available[idx][0]:
-                    draw_pacman(window, 0, x, y)
+                    pacman_idx = 0
+                    pacgums = consume_pacgum(keys, pacgums, x, y)
                     y -= speed
 
-            elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 768 - speed:
+            elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 924 - speed:
 
                 if available[idx][2]:
-                    draw_pacman(window, 1, x, y)
+                    pacman_idx = 1
+                    pacgums = consume_pacgum(keys, pacgums, x, y)
                     y += speed
 
-            elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 416:
+            elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 288:
 
                 if available[idx][3]:
-                    draw_pacman(window, 2, x, y)
+                    pacman_idx = 2
+                    pacgums = consume_pacgum(keys, pacgums, x, y)
                     x -= speed
 
-            elif event.key in (pygame.K_RIGHT, pygame.K_d) and x < 1536 - speed:
+            elif event.key in (pygame.K_RIGHT,
+                               pygame.K_d) and x < 1632 - speed:
 
                 if available[idx][1]:
-                    draw_pacman(window, 3, x, y)
+                    pacman_idx = 3
+                    pacgums = consume_pacgum(keys, pacgums, x, y)
                     x += speed
 
         elif event.type == pygame.QUIT:
             running = False
 
-        pygame.display.update()
+        if score == (pacgums['total_pacgums'] * keys['points_per_pacgum'] +
+                     4 * keys['points_per_super_pacgum']):
+            running = False
 
+        pygame.display.update()
     return x, y, running

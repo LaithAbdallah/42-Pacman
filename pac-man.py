@@ -1,13 +1,13 @@
 import pygame
 from sys import argv
+from time import time
 from configuration import Configuration
-from typing import Any
 from menu import create_menu
-from game import movement, create_maze
+from game import movement, create_maze, draw_pacgums
 from assets import BACKGROUNDS
 
 
-def run_game(keys: dict[str, Any]) -> None:
+def run_game(keys: dict[str, int]) -> None:
 
     pygame.init()
     window = pygame.display.set_mode((1920, 1080))
@@ -17,14 +17,19 @@ def run_game(keys: dict[str, Any]) -> None:
     state = "main"
     idx = 0
     maze = create_maze()
-    x, y = 416, 128
+    pacgums = draw_pacgums(maze)
+    x, y = 912, 492
 
+    start_time = time()
     while running:
 
         running, state, idx = create_menu(window, state, idx)
         if state == "game":
-            window.blit(BACKGROUNDS['11'], (0, 0))  # 7 9 11 12 17
-            x , y, running = movement(window, maze, x, y)
+
+            window.blit(BACKGROUNDS['23'], (0, 0))
+            x, y, running = movement(window, maze, x, y,
+                                     pacgums, keys, start_time)
+
         pygame.display.update()
 
     pygame.quit()
