@@ -20,6 +20,7 @@ def create_maze() -> list[list[int]]:
 
     return cells
 
+
 def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
 
     available = []
@@ -120,12 +121,15 @@ def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
 
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
-             keys: dict[str, int], start_time) -> tuple[int, int, bool]:
+             keys: dict[str, int], start_time: float) -> tuple[int, int, bool]:
 
     global score
     global pacman_idx
     speed = 48
     running = True
+
+    pacgums = consume_pacgum(keys, pacgums, x, y)
+
     font = pygame.font.Font(GAME_IMAGES['font'], 28)
     score_text = font.render(f'Score:{score}', True, (242, 221, 176))
     window.blit(score_text, (288, 128))
@@ -154,21 +158,18 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
                 if available[idx][0]:
                     pacman_idx = 0
-                    pacgums = consume_pacgum(keys, pacgums, x, y)
                     y -= speed
 
             elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 924 - speed:
 
                 if available[idx][2]:
                     pacman_idx = 1
-                    pacgums = consume_pacgum(keys, pacgums, x, y)
                     y += speed
 
             elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 288:
 
                 if available[idx][3]:
                     pacman_idx = 2
-                    pacgums = consume_pacgum(keys, pacgums, x, y)
                     x -= speed
 
             elif event.key in (pygame.K_RIGHT,
@@ -176,7 +177,6 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
                 if available[idx][1]:
                     pacman_idx = 3
-                    pacgums = consume_pacgum(keys, pacgums, x, y)
                     x += speed
 
         elif event.type == pygame.QUIT:

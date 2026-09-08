@@ -1,6 +1,5 @@
 import pygame
 from sys import argv
-from time import time
 from configuration import Configuration
 from menu import create_menu
 from game import movement, create_maze, draw_pacgums
@@ -19,11 +18,12 @@ def run_game(keys: dict[str, int]) -> None:
     maze = create_maze()
     pacgums = draw_pacgums(maze)
     x, y = 912, 492
+    start_time = 0
 
-    start_time = time()
     while running:
 
-        running, state, idx = create_menu(window, state, idx)
+        if state == "main":
+            running, state, idx, start_time = create_menu(window, state, idx)
         if state == "game":
 
             window.blit(BACKGROUNDS['21'], (0, 0))

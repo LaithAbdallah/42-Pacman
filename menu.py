@@ -1,11 +1,13 @@
 import pygame
 from assets import MENU_IMAGES
 from commentjson import load, JSONLibraryException
+from time import time
 
 
 def create_menu(window: pygame.Surface, state: str,
-                selected_idx: int) -> tuple[bool, str, int]:
+                selected_idx: int) -> tuple[bool, str, int, float]:
 
+    start_time = 0
     running = True
 
     for event in pygame.event.get():
@@ -26,7 +28,7 @@ def create_menu(window: pygame.Surface, state: str,
 
                     if selected_idx == 0:
                         state = "game"
-                        return running, state, selected_idx
+                        start_time = time()
                     elif selected_idx == 1:
                         state = "controls"
                     elif selected_idx == 2:
@@ -68,15 +70,15 @@ def create_menu(window: pygame.Surface, state: str,
         else:
             window.blit(MENU_IMAGES['quit_img'], (50, 730))
 
-        window.blit(MENU_IMAGES['scoreboard_img'], (1450, 230))
-        window.blit(MENU_IMAGES['border_img'], (1450, 310))
+        window.blit(MENU_IMAGES['scoreboard_img'], (1500, 225))
+        window.blit(MENU_IMAGES['border_img'], (1500, 310))
 
         display_highscores(window)
 
     if state == "controls":
-        window.blit(MENU_IMAGES['controls_window'], (540, 340))
+        window.blit(MENU_IMAGES['controls_window'], (481, 340))
 
-    return running, state, selected_idx
+    return running, state, selected_idx, start_time
 
 
 def display_highscores(window: pygame.Surface) -> None:
@@ -110,7 +112,7 @@ def display_highscores(window: pygame.Surface) -> None:
 
     font = pygame.font.Font(None, 42)
     order = 1
-    x, y = (1475, 300)
+    x, y = (1525, 300)
 
     for key, value in highscores.items():
 
