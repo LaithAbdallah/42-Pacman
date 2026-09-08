@@ -22,7 +22,7 @@ def run_game(keys: dict[str, int]) -> None:
 
     while running:
 
-        if state == "main":
+        if state != "game":
             running, state, idx, start_time = create_menu(window, state, idx)
         if state == "game":
 
