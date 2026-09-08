@@ -86,13 +86,11 @@ bg18 = pygame.image.load('assets/background/background18.png')
 bg19 = pygame.image.load('assets/background/background19.png')
 bg20 = pygame.image.load('assets/background/background20.png')
 bg21 = pygame.image.load('assets/background/background21.png')
-bg22 = pygame.image.load('assets/background/background22.jpeg')
-bg23 = pygame.image.load('assets/background/background23.png')
+
 
 BACKGROUNDS = {
     '1': bg1, '2': bg2, '3': bg3, '4': bg4, '5': bg5, '6': bg6,
     '7': bg7, '8': bg8, '9': bg9, '10': bg10, '11': bg11, '12': bg12,
     '13': bg13, '14': bg14, '15': bg15, '16': bg16, '17': bg17,
-    '18': bg18, '19': bg19, '20': bg20, '21': bg21, '22': bg22,
-    '23': bg23
+    '18': bg18, '19': bg19, '20': bg20, '21': bg21
 }

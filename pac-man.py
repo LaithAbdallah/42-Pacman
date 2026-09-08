@@ -26,7 +26,7 @@ def run_game(keys: dict[str, int]) -> None:
         running, state, idx = create_menu(window, state, idx)
         if state == "game":
 
-            window.blit(BACKGROUNDS['23'], (0, 0))
+            window.blit(BACKGROUNDS['21'], (0, 0))
             x, y, running = movement(window, maze, x, y,
                                      pacgums, keys, start_time)
 
