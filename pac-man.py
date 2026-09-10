@@ -1,39 +1,47 @@
 import pygame
 from sys import argv
 from configuration import Configuration
-from menu import create_menu
+from menu import create_menu, pause_game
 from game import movement, create_maze, draw_pacgums
-from menu_options import menu_options
 from assets import BACKGROUNDS
 
 
 def run_game(keys: dict[str, int]) -> None:
 
     pygame.init()
-    window = pygame.display.set_mode((2000, 1080 ), pygame.RESIZABLE)
+    window = pygame.display.set_mode((1920, 1080), pygame.RESIZABLE)
     pygame.display.set_caption("Pacman")
 
     running = True
     state = "main"
     idx = 0
     maze = create_maze()
-
-    start_time = 0
+    start_time = 0.0
+    total_paused_time = 0
+    points: dict[str, int] = dict()
+    pause_start = 0.0
 
     while running:
         if state == "pause":
-            window.blit(BACKGROUNDS['21'], (0, 0))
-            state, running = menu_options(window, running)
+            state, running, idx, paused_time = pause_game(window,
+                                                          running, idx, points,
+                                                          pause_start)
+            total_paused_time += paused_time
 
         elif state != "game":
-            running, state, idx, start_time, points = create_menu(window, state, idx)
+            running, state, idx, start_time, points = create_menu(window,
+                                                                  state, idx)
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             pacgums = draw_pacgums(maze, points)
+            total_paused_time = 0
 
         if state == "game":
             window.blit(BACKGROUNDS['21'], (0, 0))
-            x, y, running, state = movement(window, maze, x, y,
-                                     pacgums, keys, start_time, points)
+            x, y, running, state, pause_start = movement(window,
+                                                         maze, x, y, pacgums,
+                                                         keys, start_time,
+                                                         points,
+                                                         total_paused_time)
 
         pygame.display.update()
 

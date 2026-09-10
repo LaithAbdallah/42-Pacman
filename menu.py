@@ -3,12 +3,13 @@ from assets import MENU_IMAGES
 from commentjson import load, JSONLibraryException
 from time import time
 from typing import Any
+from game import count_time
 
 
 def create_menu(window: pygame.Surface, state: str,
                 selected_idx: int) -> tuple[bool, str, int, float, Any]:
 
-    start_time = 0
+    start_time = 0.0
     running = True
 
     for event in pygame.event.get():
@@ -18,7 +19,8 @@ def create_menu(window: pygame.Surface, state: str,
 
         elif event.type == pygame.VIDEORESIZE:
             points = {"width": event.w, "height": event.h}
-            window = pygame.display.set_mode((points["width"], points['height']))
+            window = pygame.display.set_mode((points["width"],
+                                              points['height']))
 
         if event.type == pygame.KEYDOWN:
 
@@ -128,3 +130,51 @@ def display_highscores(window: pygame.Surface) -> None:
             y += 40
             order += 1
             window.blit(text, (x, y))
+
+
+def pause_game(window: pygame.Surface, running: bool, idx: int,
+               points: dict[str, int], start_time: float) -> \
+        (tuple[str, bool, int, int]):
+
+    state = 'pause'
+    center = (points['width'] // 2 - 400, points['height'] // 2 - 250)
+    window.blit(MENU_IMAGES['pause_img'], center)
+    paused_time = 0
+
+    for event in pygame.event.get():
+
+        if event.type == pygame.KEYDOWN:
+
+            if event.key in (pygame.K_TAB, pygame.K_DOWN, pygame.K_s):
+                idx = (idx + 1) % 2
+            elif event.key in (pygame.K_UP, pygame.K_w):
+                idx = (idx - 1) % 2
+
+            if event.key in (pygame.K_SPACE, pygame.K_RETURN):
+
+                if idx == 0:
+                    state = 'game'
+                    paused_time = count_time(start_time, time())
+                elif idx == 1:
+                    state = 'main'
+
+        elif event.type == pygame.QUIT:
+            running = False
+
+    if state == 'pause':
+
+        if idx == 0:
+            window.blit(MENU_IMAGES["selected_resume_img"],
+                        (center[0] + 100, center[1] + 200))
+        else:
+            window.blit(MENU_IMAGES["resume_img"],
+                        (center[0] + 100, center[1] + 200))
+
+        if idx == 1:
+            window.blit(MENU_IMAGES["selected_menu_img"],
+                        (center[0] + 100, center[1] + 325))
+        else:
+            window.blit(MENU_IMAGES["menu_img"],
+                        (center[0] + 100, center[1] + 325))
+
+    return state, running, idx, paused_time

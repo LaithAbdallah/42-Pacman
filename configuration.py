@@ -3,7 +3,7 @@ from commentjson import load, JSONLibraryException
 
 class Configuration:
 
-    specs: dict[str, int | str] = {
+    specs: dict[str, int] = {
         "lives": 3,
         "points_per_pacgum": 10,
         "points_per_super_pacgum": 50,
