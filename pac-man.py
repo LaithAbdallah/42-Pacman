@@ -10,31 +10,31 @@ from assets import BACKGROUNDS
 def run_game(keys: dict[str, int]) -> None:
 
     pygame.init()
-    window = pygame.display.set_mode((1920, 1080))
+    window = pygame.display.set_mode((1920, 1080), pygame.RESIZABLE)
     pygame.display.set_caption("Pacman")
 
     running = True
     state = "main"
     idx = 0
     maze = create_maze()
-    pacgums = draw_pacgums(maze)
-    x, y = 912, 492
+    
     start_time = 0
-
+    points = {}
     while running:
         if state == "menu_opstions":
             window.blit(BACKGROUNDS['21'], (0, 0))
             state, running = menu_options(window, running)
 
         elif state != "game":
-            running, state, idx, start_time = create_menu(window, state, idx)
+            running, state, idx, start_time, points = create_menu(window, state, idx, points)
         if state == "game":
-
+            pacgums = draw_pacgums(maze, points)
             window.blit(BACKGROUNDS['21'], (0, 0))
-            x, y, running, state = movement(window, maze, x, y,
-                                     pacgums, keys, start_time)
+            x, y, running, state = movement(window, maze, (points["width"] // 2) - 48, (points["hight"] // 2) - 48,
+                                     pacgums, keys, start_time, points)
 
         pygame.display.update()
+    
 
     pygame.quit()
 

@@ -15,7 +15,7 @@ def count_time(first_time, second_time) -> int:
 
 def create_maze() -> list[list[int]]:
 
-    maze = MazeGenerator((35, 20), False, (0, 0), (-1, -1), 0)
+    maze = MazeGenerator((28, 16), False, (0, 0), (-1, -1), 0)
     cells = maze.maze
 
     return cells
@@ -40,12 +40,12 @@ def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
 
 def display_maze(window: pygame.Surface, maze: list[list[int]],
                  coins: dict[tuple[int, int], int],
-                 super_pacgums: list[tuple[int, int]]) -> None:
+                 super_pacgums: list[tuple[int, int]], points) -> None:
 
-    y = 108
+    y = ((points["hight"] - (16 * 48)) // 2) - 48
     for row in maze:
         y += 48
-        x = 288
+        x = ((points["width"] - (28 * 48)) // 2)
         for cell in row:
             window.blit(GAME_IMAGES[f'{cell}'], (x, y))
             if coins[(x, y)]:
@@ -55,19 +55,20 @@ def display_maze(window: pygame.Surface, maze: list[list[int]],
             x += 48
 
 
-def draw_pacgums(maze: list[list[int]]) -> dict[Any, Any]:
+def draw_pacgums(maze: list[list[int]], points) -> dict[Any, Any]:
 
     pacgums = dict()
-    super_pacgums = draw_super(maze)
+    super_pacgums = draw_super(maze, points)
     total_pacgums = 0
-    y = 108
+    y = ((points["hight"] - (16 * 48)) // 2) - 48
 
     for row in maze:
 
         y += 48
-        x = 288
+        x = ((points["width"] - (28 * 48)) // 2)
         for cell in row:
 
+            print(x, y)
             if cell != 15 and (x, y) not in super_pacgums:
                 pacgums[(x, y)] = 1
                 total_pacgums += 1
@@ -80,15 +81,16 @@ def draw_pacgums(maze: list[list[int]]) -> dict[Any, Any]:
     return pacgums
 
 
-def draw_super(maze: list[list[int]]) -> list[tuple[int, int]]:
+def draw_super(maze: list[list[int]], points) -> list[tuple[int, int]]:
 
     super_pacgums = []
-    y = 108
+    y = ((points["hight"] - (16 * 48)) // 2) - 48
 
     for row in range(len(maze)):
 
         y += 48
-        x = 288
+        x = ((points["width"] - (28 * 48)) // 2)
+        print(f"super: {x}")
         for cell in range(len(maze[row])):
 
             if (row, cell) in [(0, 0), (0, 27), (15, 0), (15, 27)]:
@@ -125,15 +127,18 @@ def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
 
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
-             keys: dict[str, int], start_time: float) -> tuple[int, int, bool]:
+             keys: dict[str, int], start_time: float, points) -> tuple[int, int, bool]:
 
     global score
     global pacman_idx
     speed = 48
     running = True
     state = "game"
+
+    h = ((points["hight"] - (16 * 48)) // 2)
+    w = ((points["width"] - (28 * 48)) // 2)
     if state == "game":
-        pacgums = consume_pacgum(keys, pacgums, x, y)
+        pacgums = consume_pacgum(keys, pacgums, w, h)
 
         font = pygame.font.Font(GAME_IMAGES['font'], 28)
         score_text = font.render(f'Score:{score}', True, (242, 221, 176))
@@ -148,18 +153,18 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                                 (38, 26, 18))
         window.blit(time_text, (905, 32))
 
-        display_maze(window, maze, pacgums, pacgums['super'])
+        display_maze(window, maze, pacgums, pacgums['super'], points)
         draw_pacman(window, pacman_idx, x, y)
 
         available = get_available_cells(maze)
-        row = (y - 156) // 48
-        column = (x - 288) // 48
+        row = (y - h) // 48
+        column = (x - w) // 48
         idx = row * 28 + column
 
         for event in pygame.event.get():
             if event.type == pygame.KEYDOWN:
 
-                if event.key in (pygame.K_UP, pygame.K_w) and y > 156:
+                if event.key in (pygame.K_UP, pygame.K_w) and y > h:
 
                     if available[idx][0]:
                         pacman_idx = 0
@@ -171,7 +176,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                         pacman_idx = 1
                         y += speed
 
-                elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 288:
+                elif event.key in (pygame.K_LEFT, pygame.K_a) and x > w:
 
                     if available[idx][3]:
                         pacman_idx = 2

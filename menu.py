@@ -5,7 +5,7 @@ from time import time
 
 
 def create_menu(window: pygame.Surface, state: str,
-                selected_idx: int) -> tuple[bool, str, int, float]:
+                selected_idx: int, points) -> tuple[bool, str, int, float]:
 
     start_time = 0
     running = True
@@ -14,7 +14,9 @@ def create_menu(window: pygame.Surface, state: str,
 
         if event.type == pygame.QUIT:
             running = False
-
+        elif event.type == pygame.VIDEORESIZE:
+            points = {"width": event.w, "hight": event.h}
+            window = pygame.display.set_mode((points["width"], points['hight']))
         if event.type == pygame.KEYDOWN:
 
             if state == "main":
@@ -78,7 +80,7 @@ def create_menu(window: pygame.Surface, state: str,
     if state == "controls":
         window.blit(MENU_IMAGES['controls_window'], (481, 340))
 
-    return running, state, selected_idx, start_time
+    return running, state, selected_idx, start_time, points
 
 
 def display_highscores(window: pygame.Surface) -> None:
