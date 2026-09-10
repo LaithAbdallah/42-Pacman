@@ -2,10 +2,11 @@ import pygame
 from assets import MENU_IMAGES
 from commentjson import load, JSONLibraryException
 from time import time
+from typing import Any
 
 
 def create_menu(window: pygame.Surface, state: str,
-                selected_idx: int, points) -> tuple[bool, str, int, float]:
+                selected_idx: int) -> tuple[bool, str, int, float, Any]:
 
     start_time = 0
     running = True
@@ -14,9 +15,11 @@ def create_menu(window: pygame.Surface, state: str,
 
         if event.type == pygame.QUIT:
             running = False
+
         elif event.type == pygame.VIDEORESIZE:
-            points = {"width": event.w, "hight": event.h}
-            window = pygame.display.set_mode((points["width"], points['hight']))
+            points = {"width": event.w, "height": event.h}
+            window = pygame.display.set_mode((points["width"], points['height']))
+
         if event.type == pygame.KEYDOWN:
 
             if state == "main":
