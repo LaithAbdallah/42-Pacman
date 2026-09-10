@@ -3,6 +3,7 @@ from sys import argv
 from configuration import Configuration
 from menu import create_menu
 from game import movement, create_maze, draw_pacgums
+from menu_options import menu_options
 from assets import BACKGROUNDS
 
 
@@ -21,13 +22,16 @@ def run_game(keys: dict[str, int]) -> None:
     start_time = 0
 
     while running:
+        if state == "menu_opstions":
+            window.blit(BACKGROUNDS['21'], (0, 0))
+            state, running = menu_options(window, running)
 
-        if state != "game":
+        elif state != "game":
             running, state, idx, start_time = create_menu(window, state, idx)
         if state == "game":
 
             window.blit(BACKGROUNDS['21'], (0, 0))
-            x, y, running = movement(window, maze, x, y,
+            x, y, running, state = movement(window, maze, x, y,
                                      pacgums, keys, start_time)
 
         pygame.display.update()

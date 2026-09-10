@@ -1,8 +1,8 @@
 import pygame
 from mazegenerator import MazeGenerator
-from assets import GAME_IMAGES
+from assets import GAME_IMAGES, BACKGROUNDS
 from typing import Any
-from time import time
+from time import time, sleep
 
 pacman_idx = 3
 score = 0
@@ -119,6 +119,10 @@ def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
     window.blit(GAME_IMAGES[pacman[idx]], (x, y))
 
 
+
+
+
+
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
              keys: dict[str, int], start_time: float) -> tuple[int, int, bool]:
@@ -127,64 +131,66 @@ def movement(window: pygame.Surface, maze: list[list[int]],
     global pacman_idx
     speed = 48
     running = True
+    state = "game"
+    if state == "game":
+        pacgums = consume_pacgum(keys, pacgums, x, y)
 
-    pacgums = consume_pacgum(keys, pacgums, x, y)
+        font = pygame.font.Font(GAME_IMAGES['font'], 28)
+        score_text = font.render(f'Score:{score}', True, (242, 221, 176))
+        window.blit(score_text, (288, 128))
 
-    font = pygame.font.Font(GAME_IMAGES['font'], 28)
-    score_text = font.render(f'Score:{score}', True, (242, 221, 176))
-    window.blit(score_text, (288, 128))
-
-    current_time = count_time(start_time, time())
-    max_time = keys['level_max_time']
-    if max_time - current_time == 0:
-        running = False
-        return x, y, running
-    time_text = font.render(f'Time\n {max_time - current_time}', True,
-                            (38, 26, 18))
-    window.blit(time_text, (905, 32))
-
-    display_maze(window, maze, pacgums, pacgums['super'])
-    draw_pacman(window, pacman_idx, x, y)
-
-    available = get_available_cells(maze)
-    row = (y - 156) // 48
-    column = (x - 288) // 48
-    idx = row * 28 + column
-
-    for event in pygame.event.get():
-        if event.type == pygame.KEYDOWN:
-
-            if event.key in (pygame.K_UP, pygame.K_w) and y > 156:
-
-                if available[idx][0]:
-                    pacman_idx = 0
-                    y -= speed
-
-            elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 924 - speed:
-
-                if available[idx][2]:
-                    pacman_idx = 1
-                    y += speed
-
-            elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 288:
-
-                if available[idx][3]:
-                    pacman_idx = 2
-                    x -= speed
-
-            elif event.key in (pygame.K_RIGHT,
-                               pygame.K_d) and x < 1632 - speed:
-
-                if available[idx][1]:
-                    pacman_idx = 3
-                    x += speed
-
-        elif event.type == pygame.QUIT:
+        current_time = count_time(start_time, time())
+        max_time = keys['level_max_time']
+        if max_time - current_time == 0:
             running = False
+            return x, y, running
+        time_text = font.render(f'Time\n {max_time - current_time}', True,
+                                (38, 26, 18))
+        window.blit(time_text, (905, 32))
 
-        if score == (pacgums['total_pacgums'] * keys['points_per_pacgum'] +
-                     4 * keys['points_per_super_pacgum']):
-            running = False
+        display_maze(window, maze, pacgums, pacgums['super'])
+        draw_pacman(window, pacman_idx, x, y)
 
-        pygame.display.update()
-    return x, y, running
+        available = get_available_cells(maze)
+        row = (y - 156) // 48
+        column = (x - 288) // 48
+        idx = row * 28 + column
+
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+
+                if event.key in (pygame.K_UP, pygame.K_w) and y > 156:
+
+                    if available[idx][0]:
+                        pacman_idx = 0
+                        y -= speed
+
+                elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 924 - speed:
+
+                    if available[idx][2]:
+                        pacman_idx = 1
+                        y += speed
+
+                elif event.key in (pygame.K_LEFT, pygame.K_a) and x > 288:
+
+                    if available[idx][3]:
+                        pacman_idx = 2
+                        x -= speed
+
+                elif event.key in (pygame.K_RIGHT,
+                                   pygame.K_d) and x < 1632 - speed:
+
+                    if available[idx][1]:
+                        pacman_idx = 3
+                        x += speed
+
+            elif event.type == pygame.QUIT:
+                # running = False
+                state = "menu_opstions"
+
+            if score == (pacgums['total_pacgums'] * keys['points_per_pacgum'] +
+                         4 * keys['points_per_super_pacgum']):
+                running = False
+
+    pygame.display.update()
+    return x, y, running, state
