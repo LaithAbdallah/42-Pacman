@@ -168,7 +168,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                         pacman_idx = 0
                         y -= speed
 
-                elif event.key in (pygame.K_DOWN, pygame.K_s) and y < 924 - speed:
+                elif event.key in (pygame.K_DOWN, pygame.K_s) and y < (points["hight"] - h) - speed:
 
                     if available[idx][2]:
                         pacman_idx = 1
@@ -181,7 +181,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                         x -= speed
 
                 elif event.key in (pygame.K_RIGHT,
-                                   pygame.K_d) and x < 1432 - speed:
+                                   pygame.K_d) and x < (points["width"] - w) - speed:
 
                     if available[idx][1]:
                         pacman_idx = 3
