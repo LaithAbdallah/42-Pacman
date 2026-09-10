@@ -20,7 +20,7 @@ def create_maze() -> list[list[int]]:
 
     return cells
 
-
+a = 10
 def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
 
     available = []
