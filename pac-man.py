@@ -17,7 +17,7 @@ def run_game(keys: dict[str, int]) -> None:
     state = "main"
     idx = 0
     maze = create_maze()
-    
+
     start_time = 0
     points = {}
     while running:
@@ -27,14 +27,15 @@ def run_game(keys: dict[str, int]) -> None:
 
         elif state != "game":
             running, state, idx, start_time, points = create_menu(window, state, idx, points)
-        if state == "game":
+            x, y = (points["width"] // 2) - 48, (points["hight"] // 2) - 48
             pacgums = draw_pacgums(maze, points)
+        if state == "game":
             window.blit(BACKGROUNDS['21'], (0, 0))
-            x, y, running, state = movement(window, maze, (points["width"] // 2) - 48, (points["hight"] // 2) - 48,
+            x, y, running, state = movement(window, maze, x, y,
                                      pacgums, keys, start_time, points)
 
         pygame.display.update()
-    
+
 
     pygame.quit()
 
