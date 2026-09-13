@@ -33,6 +33,8 @@ def run_game(keys: dict[str, int]) -> None:
                                                                   state, idx,
                                                                   points)
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
+            y = y - y % 48
+            
             pacgums = draw_pacgums(maze, points)
             total_paused_time = 0
 
