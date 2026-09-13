@@ -7,7 +7,8 @@ from game import count_time
 
 
 def create_menu(window: pygame.Surface, state: str,
-                selected_idx: int) -> tuple[bool, str, int, float, Any]:
+                selected_idx: int, points: dict[str, int]) -> (
+                    tuple[bool, str, int, float, Any]):
 
     start_time = 0.0
     running = True

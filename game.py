@@ -158,7 +158,6 @@ def movement(window: pygame.Surface, maze: list[list[int]],
              points: dict[str, int], paused_time: int) -> (
         tuple[int, int, bool, str, float]):
 
-    global score
     global pacman_idx
     speed = 48
     running = True

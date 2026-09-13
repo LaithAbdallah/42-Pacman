@@ -1,21 +1,30 @@
-install:
-	@pip install -q pygame-ce commentjson flake8 mypy
-	@pip install -q mazegenerator-2.1.0-py3-none-any.whl
+.DEFAULT_GOAL:= run
+
+PIP = ./venv/bin/pip
+PYTHON = ./venv/bin/python3
+
+venv: 
+	@python -m venv venv
+
+install: venv
+	@$(PIP) install pygame-ce commentjson flake8 mypy
+	@$(PIP) install mazegenerator-2.1.0-py3-none-any.whl
 
 
 run: install
-	@python3 pac-man.py config.json
+	@$(PYTHON) pac-man.py config.json
 
 debug:
-	@python -m pac-man.py config.json
+	@$(PYTHON) -m pdb pac-man.py config.json
 
 clean:
 	@rm -rf __pycache__
 	@rm -rf */__pycache__
 	@rm -rf .mypy_cache
+	@rm -rf ./venv
 
 lint:
-	@flake8 .
+	@flake8 . --exclude=venv
 	@mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-.PHONY: install run debug clean lint
+.PHONY: venv install run debug clean lint

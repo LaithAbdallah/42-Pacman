@@ -30,7 +30,8 @@ def run_game(keys: dict[str, int]) -> None:
 
         elif state != "game":
             running, state, idx, start_time, points = create_menu(window,
-                                                                  state, idx)
+                                                                  state, idx,
+                                                                  points)
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             pacgums = draw_pacgums(maze, points)
             total_paused_time = 0
