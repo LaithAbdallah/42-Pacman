@@ -4,6 +4,7 @@ from configuration import Configuration
 from menu import create_menu, pause_game
 from game import movement, create_maze, draw_pacgums, move
 from assets import BACKGROUNDS
+from ghost import move_ghost
 
 
 def run_game(keys: dict[str, int]) -> None:
@@ -16,7 +17,7 @@ def run_game(keys: dict[str, int]) -> None:
     state = "main"
     idx = 0
     speed = 3
-    maze = create_maze()
+    maze, maze_obj = create_maze()
     start_time = 0.0
     total_paused_time = 0
     points: dict[str, int] = dict()
@@ -48,7 +49,7 @@ def run_game(keys: dict[str, int]) -> None:
                                                         total_paused_time)
             if dircition is not None:
                 x, y = move(x, y, speed)
-
+            move_ghost(maze_obj, window, (1, 0), (5, 5), "inky_down", points)
         pygame.display.update()
 
     pygame.quit()

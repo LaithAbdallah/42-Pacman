@@ -1,7 +1,7 @@
 import pygame
 from mazegenerator import MazeGenerator
 from assets import GAME_IMAGES
-from typing import Any
+from typing import Any, Optional
 from time import time
 
 pacman_idx = 3
@@ -15,13 +15,12 @@ def count_time(first_time: float, second_time: float) -> int:
     return int(second_time - first_time)
 
 
-def create_maze() -> list[list[int]]:
+def create_maze() -> tuple[list[list[int]], MazeGenerator]:
 
     maze = MazeGenerator((28, 14), False, (0, 0), (-1, -1), 0)
-    maze._find_short_path()
     cells = maze.maze
 
-    return cells
+    return cells, maze
 
 
 def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
@@ -173,7 +172,8 @@ def move(x: int, y: int, speed: int) -> tuple[int, int]:
     return x, y
 
 
-def auto_move(postion: int, idx: int, available):
+def auto_move(postion: int, idx: int,
+              available: list[list[int]]) -> Optional[None | int]:
     if postion == 0:
         if available[idx][0]:
             postion = 0
@@ -252,6 +252,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
+
         if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:
 
             for event in pygame.event.get():
