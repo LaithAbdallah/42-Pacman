@@ -18,6 +18,7 @@ def count_time(first_time: float, second_time: float) -> int:
 def create_maze() -> list[list[int]]:
 
     maze = MazeGenerator((28, 14), False, (0, 0), (-1, -1), 0)
+    maze._find_short_path()
     cells = maze.maze
 
     return cells
@@ -159,9 +160,8 @@ def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
 
 
 def move(x: int, y: int, speed: int) -> tuple[int, int]:
-    
+
     global direction
-    print(direction)
     if direction == 0:
         y -= speed
     elif direction == 1:
@@ -173,6 +173,35 @@ def move(x: int, y: int, speed: int) -> tuple[int, int]:
     return x, y
 
 
+def auto_move(postion: int, idx: int, available):
+    if postion == 0:
+        if available[idx][0]:
+            postion = 0
+        else:
+            postion = None
+
+    elif postion == 1:
+        if available[idx][1]:
+            postion = 1
+        else:
+            postion = None
+
+    elif postion == 2:
+
+        if available[idx][2]:
+            postion = 2
+        else:
+            postion = None
+
+    elif postion == 3:
+        if available[idx][3]:
+            postion = 3
+        else:
+            postion = None
+
+    return postion
+
+
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
              keys: dict[str, int], start_time: float,
@@ -182,13 +211,11 @@ def movement(window: pygame.Surface, maze: list[list[int]],
     global idx
     global direction
     global pacman_idx
-    speed = 6
     running = True
     state = "game"
 
     height = ((points["height"] - (14 * 48)) // 2)
     width = ((points["width"] - (28 * 48)) // 2)
-    
 
     if state == "game":
         if x % 48 == 0 and y % 48 == 0:
@@ -204,7 +231,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         remaining = keys['level_max_time'] - current_time + paused_time
         if remaining == 0:
             running = False
-            return x, y, running, state, pause_start_time
+            return x, y, running, state, pause_start_time, direction
 
         time_text = font.render(f'Time\n {remaining}', True,
                                 (38, 26, 18))
@@ -221,54 +248,59 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height + 48) // 48
+            row = (y - height) // 48
             column = (x - width) // 48
-            idx = row * 28 + column 
-            direction = None
+            idx = row * 28 + column
+            direction = auto_move(direction, idx, available)
+        if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:
 
-        for event in pygame.event.get():
+            for event in pygame.event.get():
 
-            if event.type == pygame.KEYDOWN:
+                if event.type == pygame.KEYDOWN:
 
-                if event.key in (pygame.K_p, pygame.K_ESCAPE):
+                    if event.key in (pygame.K_p, pygame.K_ESCAPE):
+                        state = "pause"
+                        pause_start_time = time()
+
+                if event.type == pygame.QUIT:
                     state = "pause"
                     pause_start_time = time()
 
-            if event.type == pygame.QUIT:
-                state = "pause"
-                pause_start_time = time()
+            if score == (pacgums['total_pacgums'] * keys['points_per_pacgum'] +
+                         4 * keys['points_per_super_pacgum']):
+                running = False
 
-        if score == (pacgums['total_pacgums'] * keys['points_per_pacgum'] +
-                     4 * keys['points_per_super_pacgum']):
-            running = False
+            keys = pygame.key.get_pressed()
 
-        keys = pygame.key.get_pressed()
+            if keys[pygame.K_w] or keys[pygame.K_UP]:
+                if y > height:
+                    if y % 48 == 0:
+                        if available[idx][0]:
+                            direction = 0
+                            pacman_idx = 0
 
-        if keys[pygame.K_w] or keys[pygame.K_UP] and (not direction or direction == 0):
-            if y > height:
-                if y % 48 == 0:
-                    if available[idx][0]:
-                        direction = 0
+            elif keys[pygame.K_a] or keys[pygame.K_LEFT]:
+                if x > width:
+                    if x % 48 == 0:
+                        if available[idx][3]:
+                            direction = 3
+                            pacman_idx = 2
 
-        elif keys[pygame.K_a] or keys[pygame.K_LEFT] and (not direction or direction == 3):
-            if x > width:
-                if x % 48 == 0:
-                    if available[idx][3]:
-                        direction = 3
+            elif keys[pygame.K_s] or keys[pygame.K_DOWN]:
+                if y < points["height"] - height - 48:
+                    if y % 48 == 0:
+                        if available[idx][2]:
+                            direction = 2
+                            pacman_idx = 1
 
-        elif keys[pygame.K_s] or keys[pygame.K_DOWN] and (not direction or direction == 2):
-            if y < points["height"] - height - 48:
-                if y % 48 == 0:
-                    if available[idx][2]:
-                        direction = 2
+            elif keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+                if x < points["width"] - width - 48:
+                    if x % 48 == 0:
+                        if available[idx][1]:
+                            direction = 1
+                            pacman_idx = 3
 
-        elif keys[pygame.K_d] or keys[pygame.K_RIGHT] and (not direction or direction == 1):
-            if x < points["width"] - width - 48:
-                if x % 48 == 0:
-                    if available[idx][1]:
-                        direction = 1
-
-        x, y = move(x, y, speed)
+            # x, y = move(x, y, speed)
 
     pygame.display.update()
-    return x, y, running, state, pause_start_time
+    return x, y, running, state, pause_start_time, direction

@@ -2,7 +2,7 @@ import pygame
 from sys import argv
 from configuration import Configuration
 from menu import create_menu, pause_game
-from game import movement, create_maze, draw_pacgums
+from game import movement, create_maze, draw_pacgums, move
 from assets import BACKGROUNDS
 
 
@@ -15,6 +15,7 @@ def run_game(keys: dict[str, int]) -> None:
     running = True
     state = "main"
     idx = 0
+    speed = 3
     maze = create_maze()
     start_time = 0.0
     total_paused_time = 0
@@ -34,17 +35,19 @@ def run_game(keys: dict[str, int]) -> None:
                                                                   points)
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             y = y - y % 48
-            
+
             pacgums = draw_pacgums(maze, points)
             total_paused_time = 0
 
         if state == "game":
             window.blit(BACKGROUNDS['21'], (0, 0))
-            x, y, running, state, pause_start = movement(window,
+            x, y, running, state, pause_start, dircition = movement(window,
                                                          maze, x, y, pacgums,
                                                          keys, start_time,
                                                          points,
-                                                         total_paused_time)
+                                                        total_paused_time)
+            if dircition is not None:
+                x, y = move(x, y, speed)
 
         pygame.display.update()
 
