@@ -1,8 +1,8 @@
 {
-    "Lives": 7,
-    "points_per_pacgum": 10,
-    "points_per_super_pacgum": 40,
-    "points_per_ghost": "reg",
-    "seed": 42,
-    "level_max_time": 200
+  "Lives": 3,
+  "points_per_pacgum": 10,
+  "points_per_super_pacgum": 40,
+  "points_per_ghost": "reg",
+  "seed": 42,
+  "level_max_time": 200
 }

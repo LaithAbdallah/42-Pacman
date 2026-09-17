@@ -2,7 +2,7 @@ import pygame
 from mazegenerator import MazeGenerator
 from assets import GAME_IMAGES
 from typing import Any, Optional
-from time import time
+from time import time, sleep
 from ghost import get_path, follow_path, get_coords, get_indices
 
 pacman_idx = 3
@@ -234,12 +234,12 @@ def check_collision(point: tuple[int, int], width: int, height: int) -> bool:
         if point == ghost_point:
             return True
 
-    return False 
+    return False
 
 
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
-             keys: dict[str, int], start_time: float,
+             config: dict[str, int], start_time: float,
              points: dict[str, int], paused_time: int,
              maze_obj: MazeGenerator, speed: int,
              converted: bool) -> (
@@ -258,7 +258,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
     if state == "game":
         if x % 48 == 0 and y % 48 == 0:
-            pacgums = consume_pacgum(keys, pacgums, x, y)
+            pacgums = consume_pacgum(config, pacgums, x, y)
 
         font = pygame.font.Font(GAME_IMAGES['font'], 28)
         score_text = font.render(f'Score:{score}', True, (242, 221, 176))
@@ -267,7 +267,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         pause_start_time = 0.0
 
         current_time = count_time(start_time, time())
-        remaining = keys['level_max_time'] - current_time + paused_time
+        remaining = config['level_max_time'] - current_time + paused_time
         if remaining == 0:
             running = False
             return x, y, running, state, pause_start_time, direction, converted
@@ -275,9 +275,9 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         time_text = font.render(f'Time\n {remaining}', True,
                                 (38, 26, 18))
         window.blit(time_text, (905, 32))
-        
+
         font = pygame.font.Font(GAME_IMAGES['font'], 20)
-        lives_left = font.render(f'x{keys['lives']}', True, (242, 221, 176))
+        lives_left = font.render(f'x{config['lives']}', True, (242, 221, 176))
         window.blit(GAME_IMAGES['heart'], (width + 1240, height - 70))
         window.blit(lives_left, (width + 1290, height - 52))
 
@@ -302,7 +302,6 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             ghost_positions['clyde'] = get_coords(points, 0, 26)
             ghost_positions['blinky'] = get_coords(points, 13, 1)
             ghost_positions['pinky'] = get_coords(points, 13, 26)
-
             converted = True
 
         display_maze(window, maze, pacgums, pacgums['super'],
@@ -312,16 +311,15 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
             window.blit(GAME_IMAGES[f'{ghost}_down'], ghost_positions[ghost])
 
-
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height + 48) // 48
+            row = (y - height) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
 
-        if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:     
+        if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:
 
             height -= height % 48
             if len(ghost_paths['inky']) == ghost_indices['inky']:
@@ -368,11 +366,11 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                             ghost_count['clyde'] = 0
 
                     if ghost_indices['blinky'] < len(ghost_paths['blinky']):
-                        step = ghost_paths['blinky'][ghost_indices['blinky']]                    
+                        step = ghost_paths['blinky'][ghost_indices['blinky']]
                         ghost_positions['blinky'] = follow_path(window, 'blinky', step, speed, ghost_positions['blinky'][0], ghost_positions['blinky'][1])
                         ghost_count['blinky'] += 1
 
-                        if ghost_count['blinky'] == 6: 
+                        if ghost_count['blinky'] == 6:
                             ghost_indices['blinky'] += 1
                             ghost_count['blinky'] = 0
 
@@ -381,14 +379,18 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                         ghost_positions['pinky'] = follow_path(window, 'pinky', step, speed, ghost_positions['pinky'][0], ghost_positions['pinky'][1])
                         ghost_count['pinky'] += 1
 
-                        if ghost_count['pinky'] == 6: 
+                        if ghost_count['pinky'] == 6:
                             ghost_indices['pinky'] += 1
                             ghost_count['pinky'] = 0
 
 
-            if score == (pacgums['total_pacgums'] * keys['points_per_pacgum'] +
-                         4 * keys['points_per_super_pacgum']):
-                running = False
+            if score == (pacgums['total_pacgums'] * config['points_per_pacgum'] +
+                         4 * config['points_per_super_pacgum']) or not config['lives']:
+                state = "game over"
+                font = pygame.font.Font(GAME_IMAGES['font'], 50)
+                over_text = font.render("Game Over :( ", True, (242, 221, 176))
+                window.blit(GAME_IMAGES["blur"], (0, 0))
+                window.blit(over_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
 
             keys = pygame.key.get_pressed()
 
@@ -423,7 +425,13 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             # x, y = move(x, y, speed)
     if check_collision((x, y), width, height):
 
-        print("Collision Happened!")
+        config['lives'] -= 1
+        state = "collision"
+        font = pygame.font.Font(GAME_IMAGES['font'], 50)
+        ready_text = font.render(f"   {config["lives"]} lives\n\n Be careful !", True, (242, 221, 176))
+        if config['lives']:
+            window.blit(GAME_IMAGES["blur"], (0, 0))
+            window.blit(ready_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
 
     pygame.display.update()
     return x, y, running, state, pause_start_time, direction, converted

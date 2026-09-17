@@ -3,7 +3,8 @@ from sys import argv
 from configuration import Configuration
 from menu import create_menu, pause_game
 from game import movement, create_maze, draw_pacgums, move
-from assets import BACKGROUNDS
+from assets import BACKGROUNDS, GAME_IMAGES
+from time import sleep
 
 
 def run_game(keys: dict[str, int]) -> None:
@@ -29,12 +30,28 @@ def run_game(keys: dict[str, int]) -> None:
                                                           running, idx, points,
                                                           pause_start)
             total_paused_time += paused_time
+        elif state == "collision":
+            death_time = pygame.time.get_ticks()
+            x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
+            y = y - y % 48
+
+            while converted:
+
+                if pygame.time.get_ticks() - death_time > 2000:
+
+                    state = "game"
+                    converted = False
 
         elif state != "game":
+            game_over_time = pygame.time.get_ticks()
+
+            while converted:
+                if pygame.time.get_ticks() - game_over_time > 2000:
+                    converted = False
+
             running, state, idx, start_time, points = create_menu(window,
                                                                   state, idx,
                                                                   points)
-            converted = False
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             y = y - y % 48
 
