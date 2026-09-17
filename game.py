@@ -16,6 +16,10 @@ blinky = (1, 13)
 pinky = (26, 13)
 converted = False
 
+ghost_indices = {
+    'inky': 0, 'clyde': 0, 'blinky': 0, 'pinky': 0
+}
+
 MOVE_INKY = pygame.USEREVENT + 1
 MOVE_CLYDE = pygame.USEREVENT + 2
 MOVE_BLINKY = pygame.USEREVENT + 3
@@ -257,9 +261,22 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         window.blit(GAME_IMAGES['heart'], (width + 1240, height - 70))
         window.blit(lives_left, (width + 1290, height - 52))
 
+        if not converted:
+        
+            inky = get_coords(points, 0, 1)
+            clyde = get_coords(points, 0, 26)
+            blinky = get_coords(points, 13, 1)
+            pinky = get_coords(points, 13, 26)
+
+            converted = True
+
         display_maze(window, maze, pacgums, pacgums['super'],
                      pacgums['ghosts'], points)
         draw_pacman(window, pacman_idx, x, y)
+        for ghost in ['inky', 'clyde', 'blinky', 'pinky']:
+
+            window.blit(GAME_IMAGES[f'{ghost}_down'], eval(ghost))
+
 
         available = get_available_cells(maze)
 
@@ -269,16 +286,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
 
-        if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:
-
-            if not converted:
-
-                inky = get_coords(points, 0, 1)
-                clyde = get_coords(points, 0, 26)
-                blinky = get_coords(points, 13, 1)
-                pinky = get_coords(points, 13, 26)
-
-                converted = True
+        if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:     
 
             pygame.time.set_timer(MOVE_INKY, 50, 16)
             pygame.time.set_timer(MOVE_CLYDE, 50, 16)
@@ -286,11 +294,11 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             pygame.time.set_timer(MOVE_PINKY, 50, 16)
 
             height -= height % 48
-            inky_path = get_path(maze_obj, inky, (x, y), width, height)
-            clyde_path = get_path(maze_obj, clyde, (x, y), width, height)
-            blinky_path = get_path(maze_obj, blinky, (x, y), width, height)
-            pinky_path = get_path(maze_obj, pinky, (x, y), width, height)
-
+            inky_path, ghost_indices['inky'] = get_path(maze_obj, inky, (x, y), width, height)
+            clyde_path, ghost_indices['clyde'] = get_path(maze_obj, clyde, (x, y), width, height)
+            blinky_path, ghost_indices['blinky'] = get_path(maze_obj, blinky, (x, y), width, height)
+            pinky_path, ghost_indices['pinky'] = get_path(maze_obj, pinky, (x, y), width, height)
+            
             
 
             for event in pygame.event.get():
@@ -307,23 +315,30 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
                 if event.type == MOVE_INKY:
 
-                    for step in inky_path:
-                        inky = follow_path(window, 'inky', step, speed, inky[0], inky[1])
+                    step = inky_path[ghost_indices['inky']]
+                    inky = follow_path(window, 'inky', step, speed, inky[0], inky[1])
+                    ghost_indices['inky'] += 1
 
                 if event.type == MOVE_CLYDE:
-                
-                    for step in clyde_path:
-                        clyde = follow_path(window, 'clyde', step, speed, clyde[0], clyde[1])
+
+                    step = clyde_path[ghost_indices['clyde']]
+                    clyde = follow_path(window, 'clyde', step, speed, clyde[0], clyde[1])
+                    ghost_indices['clyde'] += 1
+
 
                 if event.type == MOVE_BLINKY:
-                
-                    for step in blinky_path:
-                        blinky = follow_path(window, 'blinky', step, speed, blinky[0], blinky[1])
+
+                    step = blinky_path[ghost_indices['blinky']]                    
+                    blinky = follow_path(window, 'blinky', step, speed, blinky[0], blinky[1])
+                    ghost_indices['blinky'] += 1
+
 
                 if event.type == MOVE_PINKY:
-                
-                    for step in pinky_path:
-                        pinky = follow_path(window, 'pinky', step, speed, pinky[0], pinky[1])
+
+                    step = pinky_path[ghost_indices['pinky']]
+                    pinky = follow_path(window, 'pinky', step, speed, pinky[0], pinky[1])
+                    ghost_indices['pinky'] += 1
+
 
 
             if score == (pacgums['total_pacgums'] * keys['points_per_pacgum'] +

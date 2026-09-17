@@ -40,21 +40,23 @@ def get_path(maze_obj: MazeGenerator, entry: tuple[int, int], exit: tuple[int, i
 
     maze_obj._find_short_path()
     path = maze_obj._shortest_path
-    print(entry, exit)
-    return path
+
+    return path, 0
 
 
 def get_coords(points: dict[str, int], row: int, column: int):
 
-    x = ((points["height"] - (14 * 48)) // 2) + column * 48
-    y = ((points["width"] - (28 * 48)) // 2) + row * 48
+    x = ((points["width"] - (28 * 48)) // 2) + column * 48
+    y = ((points["height"] - (14 * 48)) // 2) + row * 48
+    y -= y % 48
+
 
     return (x, y)
 
 
 def get_indices(point: tuple[int, int], width: int, height: int):
 
-    row = (point[1] - height + 48) // 48
+    row = (point[1] - height) // 48
     column = (point[0] - width) // 48
 
     return (column, row)
