@@ -20,10 +20,18 @@ ghost_indices = {
     'inky': 0, 'clyde': 0, 'blinky': 0, 'pinky': 0
 }
 
-MOVE_INKY = pygame.USEREVENT + 1
-MOVE_CLYDE = pygame.USEREVENT + 2
-MOVE_BLINKY = pygame.USEREVENT + 3
-MOVE_PINKY = pygame.USEREVENT + 4
+ghost_paths = {
+    'inky': '', 'clyde': '', 'blinky': '', 'pinky': ''
+}
+
+ghost_count = {
+    'inky': 0, 'clyde': 0, 'blinky': 0, 'pinky': 0
+}
+
+MOVE_GHOST= pygame.USEREVENT + 1
+# MOVE_CLYDE = pygame.USEREVENT + 2
+# MOVE_BLINKY = pygame.USEREVENT + 3
+# MOVE_PINKY = pygame.USEREVENT + 4
 
 
 def count_time(first_time: float, second_time: float) -> int:
@@ -218,6 +226,10 @@ def auto_move(postion: int, idx: int,
     return postion
 
 
+def check_collision(point: tuple[int, int]) -> bool:
+    pass
+
+
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
              keys: dict[str, int], start_time: float,
@@ -229,6 +241,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
     global direction
     global pacman_idx
     global inky, clyde, blinky, pinky, converted
+    global ghost_indices, ghost_paths, ghost_count
 
     running = True
     state = "game"
@@ -288,19 +301,16 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
         if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:     
 
-            pygame.time.set_timer(MOVE_INKY, 50, 16)
-            pygame.time.set_timer(MOVE_CLYDE, 50, 16)
-            pygame.time.set_timer(MOVE_BLINKY, 50, 16)
-            pygame.time.set_timer(MOVE_PINKY, 50, 16)
-
             height -= height % 48
-            inky_path, ghost_indices['inky'] = get_path(maze_obj, inky, (x, y), width, height)
-            clyde_path, ghost_indices['clyde'] = get_path(maze_obj, clyde, (x, y), width, height)
-            blinky_path, ghost_indices['blinky'] = get_path(maze_obj, blinky, (x, y), width, height)
-            pinky_path, ghost_indices['pinky'] = get_path(maze_obj, pinky, (x, y), width, height)
-            
-            
-
+            if len(ghost_paths['inky']) == ghost_indices['inky']:
+                ghost_paths['inky'], ghost_indices['inky'] = get_path(maze_obj, inky, (x, y), width, height)
+            if len(ghost_paths['clyde']) == ghost_indices['clyde']:
+                ghost_paths['clyde'], ghost_indices['clyde'] = get_path(maze_obj, clyde, (x, y), width, height)
+            if len(ghost_paths['blinky']) == ghost_indices['blinky']:
+                ghost_paths['blinky'], ghost_indices['blinky'] = get_path(maze_obj, blinky, (x, y), width, height)
+            if len(ghost_paths['pinky']) == ghost_indices['pinky']:
+                ghost_paths['pinky'], ghost_indices['pinky'] = get_path(maze_obj, pinky, (x, y), width, height)
+            print(ghost_paths['inky'])
             for event in pygame.event.get():
 
                 if event.type == pygame.KEYDOWN:
@@ -313,32 +323,45 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                     state = "pause"
                     pause_start_time = time()
 
-                if event.type == MOVE_INKY:
+                pygame.time.set_timer(MOVE_GHOST, 50, 16)
+                if event.type == MOVE_GHOST:
 
-                    step = inky_path[ghost_indices['inky']]
-                    inky = follow_path(window, 'inky', step, speed, inky[0], inky[1])
-                    ghost_indices['inky'] += 1
+                    if ghost_indices['inky'] < len(ghost_paths['inky']):
+                        step = ghost_paths['inky'][ghost_indices['inky']]
+                        inky = follow_path(window, 'inky', step, speed, inky[0], inky[1])
+                        ghost_count['inky'] += 1
 
-                if event.type == MOVE_CLYDE:
+                        if ghost_count['inky'] == 16:
 
-                    step = clyde_path[ghost_indices['clyde']]
-                    clyde = follow_path(window, 'clyde', step, speed, clyde[0], clyde[1])
-                    ghost_indices['clyde'] += 1
+                            ghost_indices['inky'] += 1
+                            ghost_count['inky'] = 0
 
+                    if ghost_indices['clyde'] < len(ghost_paths['clyde']):
+                        step = ghost_paths['clyde'][ghost_indices['clyde']]
+                        clyde = follow_path(window, 'clyde', step, speed, clyde[0], clyde[1])
+                        ghost_count['clyde'] += 1
 
-                if event.type == MOVE_BLINKY:
+                        if ghost_count['clyde'] == 16:
+                            ghost_indices['clyde'] += 1
+                            ghost_count['clyde'] = 0
 
-                    step = blinky_path[ghost_indices['blinky']]                    
-                    blinky = follow_path(window, 'blinky', step, speed, blinky[0], blinky[1])
-                    ghost_indices['blinky'] += 1
+                    if ghost_indices['blinky'] < len(ghost_paths['blinky']):
+                        step = ghost_paths['blinky'][ghost_indices['blinky']]                    
+                        blinky = follow_path(window, 'blinky', step, speed, blinky[0], blinky[1])
+                        ghost_count['blinky'] += 1
 
+                        if ghost_count['blinky'] == 16: 
+                            ghost_indices['blinky'] += 1
+                            ghost_count['blinky'] = 0
 
-                if event.type == MOVE_PINKY:
+                    if ghost_indices['pinky'] < len(ghost_paths['pinky']):
+                        step = ghost_paths['pinky'][ghost_indices['pinky']]
+                        pinky = follow_path(window, 'pinky', step, speed, pinky[0], pinky[1])
+                        ghost_count['pinky'] += 1
 
-                    step = pinky_path[ghost_indices['pinky']]
-                    pinky = follow_path(window, 'pinky', step, speed, pinky[0], pinky[1])
-                    ghost_indices['pinky'] += 1
-
+                        if ghost_count['pinky'] == 16: 
+                            ghost_indices['pinky'] += 1
+                            ghost_count['pinky'] = 0
 
 
             if score == (pacgums['total_pacgums'] * keys['points_per_pacgum'] +
