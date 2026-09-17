@@ -1,39 +1,36 @@
-from mazegenerator import MazeGenerator
 import pygame
+from mazegenerator import MazeGenerator
 from assets import GAME_IMAGES
 
 
-next_step = pygame.USEREVENT + 1
 
+def follow_path(window: pygame.Surface, ghost: str, step: str, speed: int, x: int, y: int):
 
-def follow_path(step: str, x: int, y: int):
+    direction = ''
 
-    speed = 48
-
-    if step.upper() == "S":
+    if step == "S":
         y += speed
-    elif step.upper() == "N":
+        direction = 'down'
+    elif step == "N":
         y -= speed
-    elif step.upper() == "W":
+        direction = 'up'
+    elif step == "W":
         x -= speed
-    elif step.upper() == "E":
+        direction = 'left'
+    elif step == "E":
         x += speed
+        direction = 'right'
+
+    window.blit(GAME_IMAGES[f'{ghost}_{direction}'], (x, y))
 
     return x, y
 
 
-x = 96
-y = 48
+def get_path(maze_obj: MazeGenerator, entry: tuple[int, int], exit: tuple[int, int], width: int, height: int) -> str:
 
-def move_ghost(maze_obj: MazeGenerator, window: pygame.Surface,
-               entry: tuple[int, int], exit: tuple[int, int],
-               ghost: str, points: dict[str, int]):
-
-    global x
-    global y
-
-    # x = ((points["height"] - (14 * 48)) // 2) + entry[0] * 48
-    # y = ((points["width"] - (28 * 48)) // 2) + entry[1] * 48
+    # Converts each point from (x, y) in pixels to maze indices(column, row)
+    entry = get_indices(entry, width, height)
+    exit = get_indices(exit, width, height)
 
     maze_obj._entryx = entry[0]
     maze_obj._entryy = entry[1]
@@ -42,15 +39,22 @@ def move_ghost(maze_obj: MazeGenerator, window: pygame.Surface,
     maze_obj._exity = exit[1]
 
     maze_obj._find_short_path()
-
     path = maze_obj._shortest_path
-    window.blit(GAME_IMAGES[ghost], (x, y))
-    for step in path:
+    print(entry, exit)
+    return path
 
-        pygame.time.set_timer(next_step, 200, 1)
-        for event in pygame.event.get():
 
-            if event.type == next_step:
-                x, y = follow_path(step, x, y)
-        window.blit(GAME_IMAGES[ghost], (x, y))
-        pygame.display.update()
+def get_coords(points: dict[str, int], row: int, column: int):
+
+    x = ((points["height"] - (14 * 48)) // 2) + column * 48
+    y = ((points["width"] - (28 * 48)) // 2) + row * 48
+
+    return (x, y)
+
+
+def get_indices(point: tuple[int, int], width: int, height: int):
+
+    row = (point[1] - height + 48) // 48
+    column = (point[0] - width) // 48
+
+    return (column, row)

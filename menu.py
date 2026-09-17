@@ -6,6 +6,7 @@ from typing import Any
 from game import count_time
 
 
+
 def create_menu(window: pygame.Surface, state: str,
                 selected_idx: int, points: dict[str, int]) -> (
                     tuple[bool, str, int, float, Any]):

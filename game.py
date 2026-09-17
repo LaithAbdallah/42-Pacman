@@ -3,11 +3,23 @@ from mazegenerator import MazeGenerator
 from assets import GAME_IMAGES
 from typing import Any, Optional
 from time import time
+from ghost import get_path, follow_path, get_coords, get_indices
 
 pacman_idx = 3
 score = 0
 idx = 0
 direction = None
+
+inky = (1, 0)
+clyde = (26, 0)
+blinky = (1, 13)
+pinky = (26, 13)
+converted = False
+
+MOVE_INKY = pygame.USEREVENT + 1
+MOVE_CLYDE = pygame.USEREVENT + 2
+MOVE_BLINKY = pygame.USEREVENT + 3
+MOVE_PINKY = pygame.USEREVENT + 4
 
 
 def count_time(first_time: float, second_time: float) -> int:
@@ -205,12 +217,15 @@ def auto_move(postion: int, idx: int,
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
              keys: dict[str, int], start_time: float,
-             points: dict[str, int], paused_time: int) -> (
+             points: dict[str, int], paused_time: int,
+             maze_obj: MazeGenerator, speed: int) -> (
         tuple[int, int, bool, str, float]):
 
     global idx
     global direction
     global pacman_idx
+    global inky, clyde, blinky, pinky, converted
+
     running = True
     state = "game"
 
@@ -223,7 +238,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
         font = pygame.font.Font(GAME_IMAGES['font'], 28)
         score_text = font.render(f'Score:{score}', True, (242, 221, 176))
-        window.blit(score_text, (width, height - 28))
+        window.blit(score_text, (width, height - 52))
 
         pause_start_time = 0.0
 
@@ -236,10 +251,11 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         time_text = font.render(f'Time\n {remaining}', True,
                                 (38, 26, 18))
         window.blit(time_text, (905, 32))
-
-        window.blit(GAME_IMAGES['heart'], (width + 1240, height - 50))
-        window.blit(GAME_IMAGES['heart'], (width + 1270, height - 50))
-        window.blit(GAME_IMAGES['heart'], (width + 1300, height - 50))
+        
+        font = pygame.font.Font(GAME_IMAGES['font'], 20)
+        lives_left = font.render(f'x{keys['lives']}', True, (242, 221, 176))
+        window.blit(GAME_IMAGES['heart'], (width + 1240, height - 70))
+        window.blit(lives_left, (width + 1290, height - 52))
 
         display_maze(window, maze, pacgums, pacgums['super'],
                      pacgums['ghosts'], points)
@@ -248,12 +264,34 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height) // 48
+            row = (y - height + 48) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
 
         if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:
+
+            if not converted:
+
+                inky = get_coords(points, 0, 1)
+                clyde = get_coords(points, 0, 26)
+                blinky = get_coords(points, 13, 1)
+                pinky = get_coords(points, 13, 26)
+
+                converted = True
+
+            pygame.time.set_timer(MOVE_INKY, 50, 16)
+            pygame.time.set_timer(MOVE_CLYDE, 50, 16)
+            pygame.time.set_timer(MOVE_BLINKY, 50, 16)
+            pygame.time.set_timer(MOVE_PINKY, 50, 16)
+
+            height -= height % 48
+            inky_path = get_path(maze_obj, inky, (x, y), width, height)
+            clyde_path = get_path(maze_obj, clyde, (x, y), width, height)
+            blinky_path = get_path(maze_obj, blinky, (x, y), width, height)
+            pinky_path = get_path(maze_obj, pinky, (x, y), width, height)
+
+            
 
             for event in pygame.event.get():
 
@@ -266,6 +304,27 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                 if event.type == pygame.QUIT:
                     state = "pause"
                     pause_start_time = time()
+
+                if event.type == MOVE_INKY:
+
+                    for step in inky_path:
+                        inky = follow_path(window, 'inky', step, speed, inky[0], inky[1])
+
+                if event.type == MOVE_CLYDE:
+                
+                    for step in clyde_path:
+                        clyde = follow_path(window, 'clyde', step, speed, clyde[0], clyde[1])
+
+                if event.type == MOVE_BLINKY:
+                
+                    for step in blinky_path:
+                        blinky = follow_path(window, 'blinky', step, speed, blinky[0], blinky[1])
+
+                if event.type == MOVE_PINKY:
+                
+                    for step in pinky_path:
+                        pinky = follow_path(window, 'pinky', step, speed, pinky[0], pinky[1])
+
 
             if score == (pacgums['total_pacgums'] * keys['points_per_pacgum'] +
                          4 * keys['points_per_super_pacgum']):
