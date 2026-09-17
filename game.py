@@ -10,11 +10,9 @@ score = 0
 idx = 0
 direction = None
 
-inky = (1, 0)
-clyde = (26, 0)
-blinky = (1, 13)
-pinky = (26, 13)
-converted = False
+ghost_positions = {
+    'inky': (1, 0), 'clyde': (26, 0), 'blinky': (1, 13), 'pinky': (26, 13)
+}
 
 ghost_indices = {
     'inky': 0, 'clyde': 0, 'blinky': 0, 'pinky': 0
@@ -226,22 +224,31 @@ def auto_move(postion: int, idx: int,
     return postion
 
 
-def check_collision(point: tuple[int, int]) -> bool:
-    pass
+def check_collision(point: tuple[int, int], width: int, height: int) -> bool:
+
+    point = get_indices(point, width, height)
+
+    for value in ghost_positions.values():
+
+        ghost_point = get_indices(value, width, height)
+        if point == ghost_point:
+            return True
+
+    return False 
 
 
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
              keys: dict[str, int], start_time: float,
              points: dict[str, int], paused_time: int,
-             maze_obj: MazeGenerator, speed: int) -> (
+             maze_obj: MazeGenerator, speed: int,
+             converted: bool) -> (
         tuple[int, int, bool, str, float]):
 
     global idx
     global direction
     global pacman_idx
-    global inky, clyde, blinky, pinky, converted
-    global ghost_indices, ghost_paths, ghost_count
+    global ghost_positions, ghost_indices, ghost_paths, ghost_count
 
     running = True
     state = "game"
@@ -263,7 +270,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         remaining = keys['level_max_time'] - current_time + paused_time
         if remaining == 0:
             running = False
-            return x, y, running, state, pause_start_time, direction
+            return x, y, running, state, pause_start_time, direction, converted
 
         time_text = font.render(f'Time\n {remaining}', True,
                                 (38, 26, 18))
@@ -275,11 +282,26 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         window.blit(lives_left, (width + 1290, height - 52))
 
         if not converted:
-        
-            inky = get_coords(points, 0, 1)
-            clyde = get_coords(points, 0, 26)
-            blinky = get_coords(points, 13, 1)
-            pinky = get_coords(points, 13, 26)
+
+            ghost_indices['inky'] = 0
+            ghost_indices['clyde'] = 0
+            ghost_indices['blinky'] = 0
+            ghost_indices['pinky'] = 0
+
+            ghost_paths['inky'] = ''
+            ghost_paths['clyde'] = ''
+            ghost_paths['blinky'] = ''
+            ghost_paths['pinky'] = ''
+
+            ghost_count['inky'] = 0
+            ghost_count['clyde'] = 0
+            ghost_count['blinky'] = 0
+            ghost_count['pinky'] = 0
+
+            ghost_positions['inky'] = get_coords(points, 0, 1)
+            ghost_positions['clyde'] = get_coords(points, 0, 26)
+            ghost_positions['blinky'] = get_coords(points, 13, 1)
+            ghost_positions['pinky'] = get_coords(points, 13, 26)
 
             converted = True
 
@@ -288,7 +310,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         draw_pacman(window, pacman_idx, x, y)
         for ghost in ['inky', 'clyde', 'blinky', 'pinky']:
 
-            window.blit(GAME_IMAGES[f'{ghost}_down'], eval(ghost))
+            window.blit(GAME_IMAGES[f'{ghost}_down'], ghost_positions[ghost])
 
 
         available = get_available_cells(maze)
@@ -303,14 +325,14 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
             height -= height % 48
             if len(ghost_paths['inky']) == ghost_indices['inky']:
-                ghost_paths['inky'], ghost_indices['inky'] = get_path(maze_obj, inky, (x, y), width, height)
+                ghost_paths['inky'], ghost_indices['inky'] = get_path(maze_obj, ghost_positions['inky'], (x, y), width, height)
             if len(ghost_paths['clyde']) == ghost_indices['clyde']:
-                ghost_paths['clyde'], ghost_indices['clyde'] = get_path(maze_obj, clyde, (x, y), width, height)
+                ghost_paths['clyde'], ghost_indices['clyde'] = get_path(maze_obj, ghost_positions['clyde'], (x, y), width, height)
             if len(ghost_paths['blinky']) == ghost_indices['blinky']:
-                ghost_paths['blinky'], ghost_indices['blinky'] = get_path(maze_obj, blinky, (x, y), width, height)
+                ghost_paths['blinky'], ghost_indices['blinky'] = get_path(maze_obj, ghost_positions['blinky'], (x, y), width, height)
             if len(ghost_paths['pinky']) == ghost_indices['pinky']:
-                ghost_paths['pinky'], ghost_indices['pinky'] = get_path(maze_obj, pinky, (x, y), width, height)
-            print(ghost_paths['inky'])
+                ghost_paths['pinky'], ghost_indices['pinky'] = get_path(maze_obj, ghost_positions['pinky'], (x, y), width, height)
+
             for event in pygame.event.get():
 
                 if event.type == pygame.KEYDOWN:
@@ -323,43 +345,43 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                     state = "pause"
                     pause_start_time = time()
 
-                pygame.time.set_timer(MOVE_GHOST, 50, 16)
+                pygame.time.set_timer(MOVE_GHOST, 160, 6)
                 if event.type == MOVE_GHOST:
 
                     if ghost_indices['inky'] < len(ghost_paths['inky']):
                         step = ghost_paths['inky'][ghost_indices['inky']]
-                        inky = follow_path(window, 'inky', step, speed, inky[0], inky[1])
+                        ghost_positions['inky'] = follow_path(window, 'inky', step, speed, ghost_positions['inky'][0], ghost_positions['inky'][1])
                         ghost_count['inky'] += 1
 
-                        if ghost_count['inky'] == 16:
+                        if ghost_count['inky'] == 6:
 
                             ghost_indices['inky'] += 1
                             ghost_count['inky'] = 0
 
                     if ghost_indices['clyde'] < len(ghost_paths['clyde']):
                         step = ghost_paths['clyde'][ghost_indices['clyde']]
-                        clyde = follow_path(window, 'clyde', step, speed, clyde[0], clyde[1])
+                        ghost_positions['clyde'] = follow_path(window, 'clyde', step, speed, ghost_positions['clyde'][0], ghost_positions['clyde'][1])
                         ghost_count['clyde'] += 1
 
-                        if ghost_count['clyde'] == 16:
+                        if ghost_count['clyde'] == 6:
                             ghost_indices['clyde'] += 1
                             ghost_count['clyde'] = 0
 
                     if ghost_indices['blinky'] < len(ghost_paths['blinky']):
                         step = ghost_paths['blinky'][ghost_indices['blinky']]                    
-                        blinky = follow_path(window, 'blinky', step, speed, blinky[0], blinky[1])
+                        ghost_positions['blinky'] = follow_path(window, 'blinky', step, speed, ghost_positions['blinky'][0], ghost_positions['blinky'][1])
                         ghost_count['blinky'] += 1
 
-                        if ghost_count['blinky'] == 16: 
+                        if ghost_count['blinky'] == 6: 
                             ghost_indices['blinky'] += 1
                             ghost_count['blinky'] = 0
 
                     if ghost_indices['pinky'] < len(ghost_paths['pinky']):
                         step = ghost_paths['pinky'][ghost_indices['pinky']]
-                        pinky = follow_path(window, 'pinky', step, speed, pinky[0], pinky[1])
+                        ghost_positions['pinky'] = follow_path(window, 'pinky', step, speed, ghost_positions['pinky'][0], ghost_positions['pinky'][1])
                         ghost_count['pinky'] += 1
 
-                        if ghost_count['pinky'] == 16: 
+                        if ghost_count['pinky'] == 6: 
                             ghost_indices['pinky'] += 1
                             ghost_count['pinky'] = 0
 
@@ -399,6 +421,9 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                             pacman_idx = 3
 
             # x, y = move(x, y, speed)
+    if check_collision((x, y), width, height):
+
+        print("Collision Happened!")
 
     pygame.display.update()
-    return x, y, running, state, pause_start_time, direction
+    return x, y, running, state, pause_start_time, direction, converted

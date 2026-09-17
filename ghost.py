@@ -7,6 +7,7 @@ from assets import GAME_IMAGES
 def follow_path(window: pygame.Surface, ghost: str, step: str, speed: int, x: int, y: int):
 
     direction = ''
+    speed = 8
 
     if step == "S":
         y += speed

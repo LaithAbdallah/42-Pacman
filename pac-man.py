@@ -21,6 +21,7 @@ def run_game(keys: dict[str, int]) -> None:
     total_paused_time = 0
     points: dict[str, int] = dict()
     pause_start = 0.0
+    converted = False
 
     while running:
         if state == "pause":
@@ -33,6 +34,7 @@ def run_game(keys: dict[str, int]) -> None:
             running, state, idx, start_time, points = create_menu(window,
                                                                   state, idx,
                                                                   points)
+            converted = False
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             y = y - y % 48
 
@@ -41,15 +43,14 @@ def run_game(keys: dict[str, int]) -> None:
 
         if state == "game":
             window.blit(BACKGROUNDS['21'], (0, 0))
-            x, y, running, state, pause_start, dircition = movement(window,
+            x, y, running, state, pause_start, dircition, converted = movement(window,
                                                          maze, x, y, pacgums,
                                                          keys, start_time,
                                                          points,
                                                         total_paused_time,
-                                                        maze_obj, speed)
+                                                        maze_obj, speed, converted)
             if dircition is not None:
                 x, y = move(x, y, speed)
-            # move_ghost(maze_obj, window, (1, 0), (5, 5), "inky_down", points)
         pygame.display.update()
 
     pygame.quit()
