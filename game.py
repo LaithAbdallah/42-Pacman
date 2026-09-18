@@ -271,6 +271,9 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         score_text = font.render(f'Score:{score}', True, (242, 221, 176))
         window.blit(score_text, (width, height - 52))
 
+        level_text = font.render(f'Level:{level}', True, (255, 140, 66))
+        window.blit(level_text, (width + 900, height - 52))
+
         pause_start_time = 0.0
 
         current_time = count_time(start_time, time())
@@ -390,10 +393,10 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                             ghost_indices['pinky'] += 1
                             ghost_count['pinky'] = 0
 
-            # if score == (pacgums['total_pacgums'] * config['points_per_pacgum'] +
-            #              4 * config['points_per_super_pacgum']):
-            if score % 300 == 0:
+            if score == (pacgums['total_pacgums'] * config['points_per_pacgum'] +
+                         4 * config['points_per_super_pacgum']):
                 state = "next level"
+                level += 1
             if not config['lives']:
                 state = "game over"
 

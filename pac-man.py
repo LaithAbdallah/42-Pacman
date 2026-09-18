@@ -25,7 +25,7 @@ def run_game(keys: dict[str, int]) -> None:
     converted = False
     lives = keys["lives"]
     game_end = False
-    level = 2
+    level = 1
 
     while running:
         score = get_score()
@@ -92,6 +92,7 @@ def run_game(keys: dict[str, int]) -> None:
             total_paused_time = 0
             score = 0
             keys['lives'] = lives
+            level = 1
 
         if state == "game":
             window.blit(BACKGROUNDS['21'], (0, 0))
