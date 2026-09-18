@@ -37,9 +37,9 @@ def count_time(first_time: float, second_time: float) -> int:
     return int(second_time - first_time)
 
 
-def create_maze() -> tuple[list[list[int]], MazeGenerator]:
+def create_maze(seed: int) -> tuple[list[list[int]], MazeGenerator]:
 
-    maze = MazeGenerator((28, 14), False, (0, 0), (-1, -1), 0)
+    maze = MazeGenerator((28, 14), False, (0, 0), (-1, -1), seed)
     cells = maze.maze
 
     return cells, maze
@@ -237,19 +237,25 @@ def check_collision(point: tuple[int, int], width: int, height: int) -> bool:
     return False
 
 
+def get_score() -> int:
+    return score
+
+
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
              config: dict[str, int], start_time: float,
              points: dict[str, int], paused_time: int,
              maze_obj: MazeGenerator, speed: int,
-             converted: bool) -> (
+             converted: bool, game_score) -> (
         tuple[int, int, bool, str, float]):
 
     global idx
     global direction
     global pacman_idx
     global ghost_positions, ghost_indices, ghost_paths, ghost_count
+    global score
 
+    score = game_score
     running = True
     state = "game"
 
@@ -383,14 +389,10 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                             ghost_indices['pinky'] += 1
                             ghost_count['pinky'] = 0
 
-
-            if score == (pacgums['total_pacgums'] * config['points_per_pacgum'] +
-                         4 * config['points_per_super_pacgum']) or not config['lives']:
+            if score % 100 == 0:
+                state = "next level"
+            if not config['lives']:
                 state = "game over"
-                font = pygame.font.Font(GAME_IMAGES['font'], 50)
-                over_text = font.render("Game Over :( ", True, (242, 221, 176))
-                window.blit(GAME_IMAGES["blur"], (0, 0))
-                window.blit(over_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
 
             keys = pygame.key.get_pressed()
 
@@ -423,15 +425,23 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                             pacman_idx = 3
 
             # x, y = move(x, y, speed)
+    font = pygame.font.Font(GAME_IMAGES['font'], 50)
     if check_collision((x, y), width, height):
 
         config['lives'] -= 1
         state = "collision"
-        font = pygame.font.Font(GAME_IMAGES['font'], 50)
         ready_text = font.render(f"   {config["lives"]} lives\n\n Be careful !", True, (242, 221, 176))
+        window.blit(GAME_IMAGES["blur"], (0, 0))
         if config['lives']:
-            window.blit(GAME_IMAGES["blur"], (0, 0))
             window.blit(ready_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
+        else:
+            over_text = font.render("Game Over :( ", True, (242, 221, 176))
+            # window.blit(GAME_IMAGES["blur"], (0, 0))
+            window.blit(over_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
+    elif state == "next level":
+        level_text = font.render("level 1", True, (242, 221, 176))
+        window.blit(GAME_IMAGES["blur"], (0, 0))
+        window.blit(level_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
 
     pygame.display.update()
     return x, y, running, state, pause_start_time, direction, converted

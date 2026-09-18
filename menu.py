@@ -17,7 +17,6 @@ def create_menu(window: pygame.Surface, state: str,
 
         if event.type == pygame.QUIT:
             running = False
-
         elif event.type == pygame.VIDEORESIZE:
             points = {"width": event.w - event.w % 48, "height": event.h - event.h % 48}
             window = pygame.display.set_mode((points["width"],

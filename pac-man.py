@@ -2,7 +2,7 @@ import pygame
 from sys import argv
 from configuration import Configuration
 from menu import create_menu, pause_game
-from game import movement, create_maze, draw_pacgums, move
+from game import movement, create_maze, draw_pacgums, move, get_score
 from assets import BACKGROUNDS, GAME_IMAGES
 from time import sleep
 
@@ -17,14 +17,17 @@ def run_game(keys: dict[str, int]) -> None:
     state = "main"
     idx = 0
     speed = 3
-    maze, maze_obj = create_maze()
+    maze, maze_obj = create_maze(42)
     start_time = 0.0
     total_paused_time = 0
     points: dict[str, int] = dict()
     pause_start = 0.0
     converted = False
-
+    lives = keys["lives"]
+    game_end = False
+    level = 1
     while running:
+        score = get_score()
         if state == "pause":
             state, running, idx, paused_time = pause_game(window,
                                                           running, idx, points,
@@ -32,8 +35,15 @@ def run_game(keys: dict[str, int]) -> None:
             total_paused_time += paused_time
         elif state == "collision":
             death_time = pygame.time.get_ticks()
+
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             y = y - y % 48
+
+            if not keys["lives"]:
+                state = "main"
+                keys["lives"] = lives
+                converted = False
+                game_end = True
 
             while converted:
 
@@ -41,22 +51,30 @@ def run_game(keys: dict[str, int]) -> None:
 
                     state = "game"
                     converted = False
+        elif state == "next level":
+            if level <= 10:
+                maze, maze_obj = create_maze(0)
+                level += 1
+                score = get_score()
+                state = "game"
+                game_end = True
 
         elif state != "game":
             game_over_time = pygame.time.get_ticks()
 
-            while converted:
+            while game_end:
+
                 if pygame.time.get_ticks() - game_over_time > 2000:
-                    converted = False
+                    game_end = False
 
             running, state, idx, start_time, points = create_menu(window,
                                                                   state, idx,
                                                                   points)
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             y = y - y % 48
-
             pacgums = draw_pacgums(maze, points)
             total_paused_time = 0
+            score = 0
 
         if state == "game":
             window.blit(BACKGROUNDS['21'], (0, 0))
@@ -65,7 +83,7 @@ def run_game(keys: dict[str, int]) -> None:
                                                          keys, start_time,
                                                          points,
                                                         total_paused_time,
-                                                        maze_obj, speed, converted)
+                                                        maze_obj, speed, converted, score)
             if dircition is not None:
                 x, y = move(x, y, speed)
         pygame.display.update()
