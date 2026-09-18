@@ -4,7 +4,7 @@ from configuration import Configuration
 from menu import create_menu, pause_game
 from game import movement, create_maze, draw_pacgums, move, get_score
 from assets import BACKGROUNDS, GAME_IMAGES
-from time import sleep
+from time import time
 
 
 def run_game(keys: dict[str, int]) -> None:
@@ -25,7 +25,8 @@ def run_game(keys: dict[str, int]) -> None:
     converted = False
     lives = keys["lives"]
     game_end = False
-    level = 1
+    level = 2
+
     while running:
         score = get_score()
         if state == "pause":
@@ -51,13 +52,28 @@ def run_game(keys: dict[str, int]) -> None:
 
                     state = "game"
                     converted = False
+
         elif state == "next level":
+
+            next_level_pause = pygame.time.get_ticks()
+            game_end = True
+
+            while game_end:
+
+                if pygame.time.get_ticks() - next_level_pause> 2000:
+                    game_end = False
+
             if level <= 10:
                 maze, maze_obj = create_maze(0)
                 level += 1
                 score = get_score()
                 state = "game"
-                game_end = True
+                x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
+                y = y - y % 48
+                pacgums = draw_pacgums(maze, points)
+                total_paused_time = 0
+                start_time = time()
+                converted = False
 
         elif state != "game":
             game_over_time = pygame.time.get_ticks()
@@ -75,16 +91,17 @@ def run_game(keys: dict[str, int]) -> None:
             pacgums = draw_pacgums(maze, points)
             total_paused_time = 0
             score = 0
+            keys['lives'] = lives
 
         if state == "game":
             window.blit(BACKGROUNDS['21'], (0, 0))
-            x, y, running, state, pause_start, dircition, converted = movement(window,
+            x, y, running, state, pause_start, direction, converted = movement(window,
                                                          maze, x, y, pacgums,
                                                          keys, start_time,
                                                          points,
                                                         total_paused_time,
-                                                        maze_obj, speed, converted, score)
-            if dircition is not None:
+                                                        maze_obj, speed, converted, score, level)
+            if direction is not None:
                 x, y = move(x, y, speed)
         pygame.display.update()
 
