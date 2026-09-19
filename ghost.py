@@ -4,6 +4,7 @@ from assets import GAME_IMAGES
 
 
 
+
 def follow_path(window: pygame.Surface, ghost: str, step: str, speed: int, x: int, y: int):
 
     direction = ''
@@ -27,8 +28,9 @@ def follow_path(window: pygame.Surface, ghost: str, step: str, speed: int, x: in
     return x, y
 
 
-def get_path(maze_obj: MazeGenerator, entry: tuple[int, int], exit: tuple[int, int], width: int, height: int) -> str:
+def get_path(maze_obj: MazeGenerator, entry: tuple[int, int], exit: tuple[int, int], width: int, height: int, is_super: bool) -> str:
 
+    from game import scared_points
     # Converts each point from (x, y) in pixels to maze indices(column, row)
     entry = get_indices(entry, width, height)
     exit = get_indices(exit, width, height)
@@ -36,8 +38,11 @@ def get_path(maze_obj: MazeGenerator, entry: tuple[int, int], exit: tuple[int, i
     maze_obj._entryx = entry[0]
     maze_obj._entryy = entry[1]
 
-    maze_obj._exitx = exit[0]
-    maze_obj._exity = exit[1]
+    if is_super:
+        maze_obj._exitx, maze_obj._exity = scared_points(exit, width, height) 
+    else:
+        maze_obj._exitx = exit[0]
+        maze_obj._exity = exit[1]
 
     maze_obj._find_short_path()
     path = maze_obj._shortest_path

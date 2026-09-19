@@ -4,6 +4,7 @@ from assets import GAME_IMAGES
 from typing import Any, Optional
 from time import time, sleep
 from ghost import get_path, follow_path, get_coords, get_indices
+from random import randint
 
 pacman_idx = 3
 score = 0
@@ -27,9 +28,6 @@ ghost_count = {
 }
 
 MOVE_GHOST= pygame.USEREVENT + 1
-# MOVE_CLYDE = pygame.USEREVENT + 2
-# MOVE_BLINKY = pygame.USEREVENT + 3
-# MOVE_PINKY = pygame.USEREVENT + 4
 
 
 def count_time(first_time: float, second_time: float) -> int:
@@ -163,6 +161,8 @@ def consume_pacgum(keys: dict[str, int], pacgums: dict[Any, Any],
                    x: int, y: int) -> dict[Any, Any]:
 
     global score
+    is_super = False
+
     if pacgums[(x, y)]:
         score += keys['points_per_pacgum']
         pacgums[(x, y)] = 0
@@ -170,8 +170,9 @@ def consume_pacgum(keys: dict[str, int], pacgums: dict[Any, Any],
     elif (x, y) in pacgums['super']:
         score += keys['points_per_super_pacgum']
         pacgums['super'].remove((x, y))
+        is_super = True
 
-    return pacgums
+    return pacgums, is_super
 
 
 def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
@@ -241,6 +242,22 @@ def get_score() -> int:
     return score
 
 
+def scared_points(point: tuple[int, int], width: int,
+                  height: int) -> tuple[int, int]:
+
+    pacman_x, pacman_y = get_indices(point, width, height)
+    x = randint(0, 27)
+    y = randint(0, 13)
+
+    while x in range(pacman_x - 5, pacman_x + 5):
+        x = randint(0, 27)
+
+    while y in range(pacman_y - 5, pacman_y + 5):
+        y = randint(0, 13)
+
+    return x, y
+
+
 def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
              config: dict[str, int], start_time: float,
@@ -265,7 +282,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
     if state == "game":
         if x % 48 == 0 and y % 48 == 0:
-            pacgums = consume_pacgum(config, pacgums, x, y)
+            pacgums, is_super = consume_pacgum(config, pacgums, x, y)
 
         font = pygame.font.Font(GAME_IMAGES['font'], 28)
         score_text = font.render(f'Score:{score}', True, (242, 221, 176))
@@ -324,7 +341,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height) // 48
+            row = (y - height + 48) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
@@ -332,14 +349,14 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:
 
             height -= height % 48
-            if len(ghost_paths['inky']) == ghost_indices['inky']:
-                ghost_paths['inky'], ghost_indices['inky'] = get_path(maze_obj, ghost_positions['inky'], (x, y), width, height)
-            if len(ghost_paths['clyde']) == ghost_indices['clyde']:
-                ghost_paths['clyde'], ghost_indices['clyde'] = get_path(maze_obj, ghost_positions['clyde'], (x, y), width, height)
-            if len(ghost_paths['blinky']) == ghost_indices['blinky']:
-                ghost_paths['blinky'], ghost_indices['blinky'] = get_path(maze_obj, ghost_positions['blinky'], (x, y), width, height)
-            if len(ghost_paths['pinky']) == ghost_indices['pinky']:
-                ghost_paths['pinky'], ghost_indices['pinky'] = get_path(maze_obj, ghost_positions['pinky'], (x, y), width, height)
+            if len(ghost_paths['inky']) == ghost_indices['inky'] or is_super:
+                ghost_paths['inky'], ghost_indices['inky'] = get_path(maze_obj, ghost_positions['inky'], (x, y), width, height, is_super)
+            if len(ghost_paths['clyde']) == ghost_indices['clyde'] or is_super:
+                ghost_paths['clyde'], ghost_indices['clyde'] = get_path(maze_obj, ghost_positions['clyde'], (x, y), width, height, is_super)
+            if len(ghost_paths['blinky']) == ghost_indices['blinky'] or is_super:
+                ghost_paths['blinky'], ghost_indices['bli(x, y)nky'] = get_path(maze_obj, ghost_positions['blinky'], (x, y), width, height, is_super)
+            if len(ghost_paths['pinky']) == ghost_indices['pinky'] or is_super:
+                ghost_paths['pinky'], ghost_indices['pinky'] = get_path(maze_obj, ghost_positions['pinky'], (x, y), width, height, is_super)
 
             for event in pygame.event.get():
 
