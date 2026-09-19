@@ -11,6 +11,7 @@ score = 0
 idx = 0
 direction = None
 super_start_time = 0.0
+
 path_time = {
     'inky': 0.0, 'clyde': 0.0, 'blinky': 0.0, 'pinky': 0.0
 }
@@ -29,6 +30,10 @@ ghost_paths = {
 
 ghost_count = {
     'inky': 0, 'clyde': 0, 'blinky': 0, 'pinky': 0
+}
+
+death_time = {
+    'inky': 0.0, 'clyde': 0.0, 'blinky': 0.0, 'pinky': 0.0
 }
 
 MOVE_GHOST= pygame.USEREVENT + 1
@@ -82,8 +87,6 @@ def display_maze(window: pygame.Surface, maze: list[list[int]],
                 window.blit(GAME_IMAGES['coin'], (x, y))
             elif (x, y) in super_pacgums:
                 window.blit(GAME_IMAGES['super'], (x, y))
-            elif (x, y) in ghosts:
-                draw_ghosts(window, x, y, points)
             x += 48
 
 
@@ -139,26 +142,6 @@ def get_objects(maze: list[list[int]], points: dict[str, int]) -> (
             x += 48
 
     return super_pacgums, ghosts
-
-
-def draw_ghosts(window: pygame.Surface, x: int, y: int,
-                points: dict[str, int]) -> None:
-
-    height = ((points["height"] - (14 * 48)) // 2)
-    width = ((points["width"] - (28 * 48)) // 2)
-
-    row = (y - height) // 48
-    column = (x - width) // 48
-    idx = row * 28 + column
-
-    if idx == 1:
-        window.blit(GAME_IMAGES['inky_right'], (x, y))
-    elif idx == 26:
-        window.blit(GAME_IMAGES['clyde_left'], (x, y))
-    elif idx == 365:
-        window.blit(GAME_IMAGES['blinky_right'], (x, y))
-    elif idx == 390:
-        window.blit(GAME_IMAGES['pinky_left'], (x, y))
 
 
 def consume_pacgum(keys: dict[str, int], pacgums: dict[Any, Any],
@@ -228,17 +211,18 @@ def auto_move(postion: int, idx: int,
     return postion
 
 
-def check_collision(point: tuple[int, int], width: int, height: int) -> bool:
+def check_collision(point: tuple[int, int], width: int, height: int) -> tuple[bool, str]:
 
     point = get_indices(point, width, height)
-
-    for value in ghost_positions.values():
+    ghost = ''
+    for key, value in ghost_positions.items():
 
         ghost_point = get_indices(value, width, height)
         if point == ghost_point:
-            return True
+            ghost = key
+            return True, ghost
 
-    return False
+    return False, ghost
 
 
 def get_score() -> int:
@@ -295,6 +279,15 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         else:
             is_super = True
 
+        for ghost in death_time.keys():
+
+            if death_time[ghost]:
+
+                if pygame.time.get_ticks() - death_time[ghost] > 5000:
+
+                    death_time[ghost] = 0.0
+
+
         font = pygame.font.Font(GAME_IMAGES['font'], 28)
         score_text = font.render(f'Score:{score}', True, (242, 221, 176))
         window.blit(score_text, (width, height - 52))
@@ -348,7 +341,8 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         draw_pacman(window, pacman_idx, x, y)
         for ghost in ['inky', 'clyde', 'blinky', 'pinky']:
 
-            window.blit(GAME_IMAGES[f'{ghost}_down'], ghost_positions[ghost])
+            if not death_time[ghost]:
+                window.blit(GAME_IMAGES[f'{ghost}_down'], ghost_positions[ghost])
 
         available = get_available_cells(maze)
 
@@ -389,42 +383,46 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                 pygame.time.set_timer(MOVE_GHOST, 160, 6)
                 if event.type == MOVE_GHOST:
 
-                    if ghost_indices['inky'] < len(ghost_paths['inky']):
-                        step = ghost_paths['inky'][ghost_indices['inky']]
-                        ghost_positions['inky'] = follow_path(window, 'inky', step, speed, ghost_positions['inky'][0], ghost_positions['inky'][1])
-                        ghost_count['inky'] += 1
+                    if not death_time['inky']:
+                        if ghost_indices['inky'] < len(ghost_paths['inky']):
+                            step = ghost_paths['inky'][ghost_indices['inky']]
+                            ghost_positions['inky'] = follow_path(window, 'inky', step, speed, ghost_positions['inky'][0], ghost_positions['inky'][1])
+                            ghost_count['inky'] += 1
 
-                        if ghost_count['inky'] == 6:
+                            if ghost_count['inky'] == 6:
 
-                            ghost_indices['inky'] += 1
-                            ghost_count['inky'] = 0
+                                ghost_indices['inky'] += 1
+                                ghost_count['inky'] = 0
 
-                    if ghost_indices['clyde'] < len(ghost_paths['clyde']):
-                        step = ghost_paths['clyde'][ghost_indices['clyde']]
-                        ghost_positions['clyde'] = follow_path(window, 'clyde', step, speed, ghost_positions['clyde'][0], ghost_positions['clyde'][1])
-                        ghost_count['clyde'] += 1
+                    if not death_time['clyde']:
+                        if ghost_indices['clyde'] < len(ghost_paths['clyde']):
+                            step = ghost_paths['clyde'][ghost_indices['clyde']]
+                            ghost_positions['clyde'] = follow_path(window, 'clyde', step, speed, ghost_positions['clyde'][0], ghost_positions['clyde'][1])
+                            ghost_count['clyde'] += 1
 
-                        if ghost_count['clyde'] == 6:
-                            ghost_indices['clyde'] += 1
-                            ghost_count['clyde'] = 0
+                            if ghost_count['clyde'] == 6:
+                                ghost_indices['clyde'] += 1
+                                ghost_count['clyde'] = 0
 
-                    if ghost_indices['blinky'] < len(ghost_paths['blinky']):
-                        step = ghost_paths['blinky'][ghost_indices['blinky']]
-                        ghost_positions['blinky'] = follow_path(window, 'blinky', step, speed, ghost_positions['blinky'][0], ghost_positions['blinky'][1])
-                        ghost_count['blinky'] += 1
+                    if not death_time['blinky']:
+                        if ghost_indices['blinky'] < len(ghost_paths['blinky']):
+                            step = ghost_paths['blinky'][ghost_indices['blinky']]
+                            ghost_positions['blinky'] = follow_path(window, 'blinky', step, speed, ghost_positions['blinky'][0], ghost_positions['blinky'][1])
+                            ghost_count['blinky'] += 1
 
-                        if ghost_count['blinky'] == 6:
-                            ghost_indices['blinky'] += 1
-                            ghost_count['blinky'] = 0
+                            if ghost_count['blinky'] == 6:
+                                ghost_indices['blinky'] += 1
+                                ghost_count['blinky'] = 0
 
-                    if ghost_indices['pinky'] < len(ghost_paths['pinky']):
-                        step = ghost_paths['pinky'][ghost_indices['pinky']]
-                        ghost_positions['pinky'] = follow_path(window, 'pinky', step, speed, ghost_positions['pinky'][0], ghost_positions['pinky'][1])
-                        ghost_count['pinky'] += 1
+                    if not death_time['pinky']:
+                        if ghost_indices['pinky'] < len(ghost_paths['pinky']):
+                            step = ghost_paths['pinky'][ghost_indices['pinky']]
+                            ghost_positions['pinky'] = follow_path(window, 'pinky', step, speed, ghost_positions['pinky'][0], ghost_positions['pinky'][1])
+                            ghost_count['pinky'] += 1
 
-                        if ghost_count['pinky'] == 6:
-                            ghost_indices['pinky'] += 1
-                            ghost_count['pinky'] = 0
+                            if ghost_count['pinky'] == 6:
+                                ghost_indices['pinky'] += 1
+                                ghost_count['pinky'] = 0
 
             if score == (pacgums['total_pacgums'] * config['points_per_pacgum'] +
                          4 * config['points_per_super_pacgum']):
@@ -463,20 +461,37 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                             direction = 1
                             pacman_idx = 3
 
-            # x, y = move(x, y, speed)
     font = pygame.font.Font(GAME_IMAGES['font'], 50)
-    if check_collision((x, y), width, height):
+    ready_text = font.render(f"   {config["lives"]} lives\n\n Be careful !", True, (242, 221, 176))
+    collided, ghost = check_collision((x, y), width, height)
 
-        config['lives'] -= 1
-        state = "collision"
-        ready_text = font.render(f"   {config["lives"]} lives\n\n Be careful !", True, (242, 221, 176))
-        window.blit(GAME_IMAGES["blur"], (0, 0))
+    if collided:
 
-        if config['lives']:
-            window.blit(ready_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
+        if not is_super:
+
+            config['lives'] -= 1
+            state = "collision"
+            window.blit(GAME_IMAGES["blur"], (0, 0))
+
+            if config['lives']:
+                window.blit(ready_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
+            else:
+                over_text = font.render("Game Over :( ", True, (242, 221, 176))
+                window.blit(over_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
+
         else:
-            over_text = font.render("Game Over :( ", True, (242, 221, 176))
-            window.blit(over_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
+
+            score += config['points_per_ghost']
+            death_time[ghost] = pygame.time.get_ticks()
+            positions = {
+                'inky': (1, 0), 'clyde': (26, 0), 'blinky': (1, 13), 'pinky': (26, 13)
+            }
+            path_time[ghost] = 0.0
+            ghost_positions[ghost] = get_coords(points, positions[ghost][1], positions[ghost][0])
+            ghost_indices[ghost] = 0
+            ghost_paths[ghost] = get_path(maze_obj, positions[ghost], (x, y), width, height, is_super)
+            ghost_count[ghost] = 0
+
 
     elif state == 'next level':
 

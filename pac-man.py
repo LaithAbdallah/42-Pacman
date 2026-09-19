@@ -93,7 +93,7 @@ def run_game(keys: dict[str, int]) -> None:
             score = 0
             keys['lives'] = lives
             level = 1
-
+            converted = False
         if state == "game":
             window.blit(BACKGROUNDS['21'], (0, 0))
             x, y, running, state, pause_start, direction, converted = movement(window,
