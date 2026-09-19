@@ -11,6 +11,9 @@ score = 0
 idx = 0
 direction = None
 super_start_time = 0.0
+path_time = {
+    'inky': 0.0, 'clyde': 0.0, 'blinky': 0.0, 'pinky': 0.0
+}
 
 ghost_positions = {
     'inky': (1, 0), 'clyde': (26, 0), 'blinky': (1, 13), 'pinky': (26, 13)
@@ -243,23 +246,19 @@ def get_score() -> int:
 
 
 def scared_points(point: tuple[int, int],
-                  pacman_point: tuple[int, int], maze_obj: MazeGenerator) -> tuple[int, int]:
-
-    maze_obj._entryx, maze_obj._entryy = point[0], point[1]
-    maze_obj._exitx = x = randint(0, 27)
-    maze_obj._exity = y = randint(0, 13)
-    maze_obj._find_short_path()
+                  pacman_point: tuple[int, int]) -> tuple[int, int]:
 
     is_42 = [(10, 4), (10, 5), (10, 6), (11, 6), (12, 6), (12, 7), (12, 8),
              (15, 8), (16, 8), (14, 6), (15, 6), (16, 6), (14, 7), (14, 8),
-             (16, 4), (16, 5), (14, 4), (15,4)]
+             (16, 4), (16, 5), (14, 4), (15, 4)]
+    x = randint(0, 27)
+    y = randint(0, 13)
 
-    while (x in range(pacman_point[0] - 5, pacman_point[0] + 5) and
-            y in range(pacman_point[1] - 5, pacman_point[1] + 5)) or (x, y) in is_42 or not maze_obj.shortest_path:
+    while (x in range(pacman_point[0] - 5, pacman_point[0] + 5) or
+            y in range(pacman_point[1] - 5, pacman_point[1] + 5)) or (x, y) in is_42 or (x, y) == point:
 
-        maze_obj._exitx = x = randint(0, 27)
-        maze_obj._exity = y = randint(0, 13)
-        maze_obj._find_short_path()
+        x = randint(0, 27)
+        y = randint(0, 13)
 
     return x, y
 
@@ -276,7 +275,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
     global idx
     global direction
     global pacman_idx
-    global ghost_positions, ghost_indices, ghost_paths, ghost_count
+    global ghost_positions, ghost_indices, ghost_paths, ghost_count, path_time
     global score
 
     score = game_score
@@ -292,7 +291,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             pacgums = consume_pacgum(config, pacgums, x, y)
 
         if pygame.time.get_ticks() - super_start_time > 7000:
-            is_super == False
+            is_super = False
         else:
             is_super = True
 
@@ -341,6 +340,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             ghost_positions['clyde'] = get_coords(points, 0, 26)
             ghost_positions['blinky'] = get_coords(points, 13, 1)
             ghost_positions['pinky'] = get_coords(points, 13, 26)
+            # path_time = pygame.time.get_ticks()
             converted = True
 
         display_maze(window, maze, pacgums, pacgums['super'],
@@ -353,7 +353,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height + 48) // 48
+            row = (y - height) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
@@ -361,15 +361,19 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:
 
             height -= height % 48
-            if len(ghost_paths['inky']) == ghost_indices['inky'] or (is_super and ghost_count['inky'] == 0):
+            if (pygame.time.get_ticks() - path_time['inky'] > 5000 or not path_time['inky'] or is_super or len(ghost_paths['inky']) == ghost_indices['inky']) and not ghost_count['inky']:
                 ghost_paths['inky'], ghost_indices['inky'] = get_path(maze_obj, ghost_positions['inky'], (x, y), width, height, is_super)
-            if len(ghost_paths['clyde']) == ghost_indices['clyde'] or (is_super and ghost_count['clyde'] == 0):
+                path_time['inky'] = pygame.time.get_ticks()
+            if (pygame.time.get_ticks() - path_time['clyde'] > 4000 or not path_time['clyde'] or is_super or len(ghost_paths['clyde']) == ghost_indices['clyde']) and not ghost_count['clyde']:
                 ghost_paths['clyde'], ghost_indices['clyde'] = get_path(maze_obj, ghost_positions['clyde'], (x, y), width, height, is_super)
-            if len(ghost_paths['blinky']) == ghost_indices['blinky'] or (is_super and ghost_count['blinky'] == 0):
+                path_time['clyde'] = pygame.time.get_ticks()
+            if (pygame.time.get_ticks() - path_time['blinky'] > 6000 or not path_time['blinky'] or is_super or len(ghost_paths['blinky']) == ghost_indices['blinky']) and not ghost_count['blinky']:
                 ghost_paths['blinky'], ghost_indices['blinky'] = get_path(maze_obj, ghost_positions['blinky'], (x, y), width, height, is_super)
-            if len(ghost_paths['pinky']) == ghost_indices['pinky'] or (is_super and ghost_count['pinky'] == 0):
-                ghost_paths['pinky'], ghost_indices['pinky'] = get_path(maze_obj, ghost_positions['pinky'], (x, y), width, height, is_super)
+                path_time['blinky'] = pygame.time.get_ticks()
 
+            if (pygame.time.get_ticks() - path_time['pinky'] > 3000 or not path_time['pinky'] or is_super or len(ghost_paths['pinky']) == ghost_indices['pinky']) and not ghost_count['pinky']:
+                ghost_paths['pinky'], ghost_indices['pinky'] = get_path(maze_obj, ghost_positions['pinky'], (x, y), width, height, is_super)
+                path_time['pinky'] = pygame.time.get_ticks()
             for event in pygame.event.get():
 
                 if event.type == pygame.KEYDOWN:

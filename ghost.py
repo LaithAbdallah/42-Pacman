@@ -39,7 +39,7 @@ def get_path(maze_obj: MazeGenerator, entry: tuple[int, int], exit: tuple[int, i
     maze_obj._entryy = entry[1]
 
     if is_super:
-        maze_obj._exitx, maze_obj._exity = scared_points(entry, exit, maze_obj) 
+        maze_obj._exitx, maze_obj._exity = scared_points(entry, exit)
     else:
         maze_obj._exitx = exit[0]
         maze_obj._exity = exit[1]
