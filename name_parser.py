@@ -13,51 +13,54 @@ class Name(BaseModel):
         for char in self.player_name:
             if not char.isspace() and not char.isalnum():
                 raise ValueError(f"String can't have '{char}' in it")
-        if not self.player_name:
-            raise ValueError("String can't be empty")
+        # if not self.player_name:
+        #     raise ValueError("String can't be empty")
         return self
 
 
-def input_name(window: pygame.Surface, player: Name,
-               state: str, point: dict[str, int]):
 
-    if player.player_name == 'firsttime':
-        try:
-            player.player_name = ''
+def input_name(window: pygame.Surface,points: dict[str, int]):
 
-        except ValidationError as error:
-            print(error.errors()[0]["msg"].replace("Value error, ", ""))
 
-    points = (point['width'] // 2 - 550, point['height'] // 2 - 200)
-    window.blit(GAME_IMAGES["blur"])
-    window.blit(MENU_IMAGES["input_img"], points)
+    clock = pygame.time.Clock()
 
-    font = pygame.font.Font(GAME_IMAGES['font'], 28)
-    name_text = font.render(player.player_name, True, (242, 221, 176))
+    try:
+        player = Name(player_name='')
+    except ValidationError as error:
+        print(error.errors()[0]["msg"].replace("Value error, ", ""))
+    
+    points = (points['width'] // 2 - 550, points['height'] // 2 - 200)
+    font = pygame.font.Font(GAME_IMAGES['font'], 80)
 
-    for event in pygame.event.get():
+    pygame.key.start_text_input()
+    running = True
+    while running:
 
-        if event.type == pygame.QUIT:
-            state = 'main'
+      
+        window.blit(GAME_IMAGES["blur"])
+        window.blit(MENU_IMAGES["input_img"], points)
+        for event in pygame.event.get():
 
-        if event.type == pygame.KEYDOWN:
+            if event.type == pygame.QUIT:
+                running = False
 
-            if event.key == pygame.K_BACKSPACE:
-                
-                player.player_name = player.player_name[:-1]
-            elif event.key == pygame.K_ESCAPE:
-                continue
+            if event.type == pygame.TEXTINPUT:
+                player.player_name += event.text
 
-            else:
+            if event.type == pygame.KEYDOWN:
 
-                player.player_name += event.unicode
-                window.blit(name_text, points)
+                if event.key == pygame.K_BACKSPACE:
+                    player.player_name = player.player_name[:-1]
+                elif event.key == pygame.K_ESCAPE:
+                    continue
+            
+        name_text = font.render(player.player_name, True, (242, 221, 176))
+
+        window.blit(name_text, (points[0] + 200 - len(player.player_name * 12), points[1] + 120))
+        pygame.display.update()
+    
+        clock.tick(60)
+
+    return True
     
     
-        
-    return state
-
-name = 'wa'
-print(name)
-name = name[:-1]
-print(name)

@@ -31,6 +31,7 @@ def run_game(keys: dict[str, int]) -> None:
     Ghost.maze_object = maze_obj
     Ghost.ghost_speed = 8
     ghosts = []
+    font = pygame.font.Font(GAME_IMAGES['font'], 28)
 
     while running:
         score = get_score()
@@ -87,7 +88,7 @@ def run_game(keys: dict[str, int]) -> None:
                 if pygame.time.get_ticks() - game_end_time > 2000:
                     game_end = False
 
-            state = input_name(window, player, state, points)
+            running = False
 
         elif state != "game":
             game_over_time = pygame.time.get_ticks()
@@ -124,8 +125,15 @@ def run_game(keys: dict[str, int]) -> None:
 
             if direction is not None:
                 x, y = move(x, y, speed)
+                
         pygame.display.update()
 
+    if state == 'input':
+
+        if(input_name(window, points)):
+            run_game(keys)
+            
+        
     pygame.quit()
 
 
