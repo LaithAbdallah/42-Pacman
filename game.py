@@ -277,7 +277,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height + 48) // 48
+            row = (y - height) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
@@ -311,14 +311,14 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                     for ghost in ghosts:
                         ghost.follow_path(window)
 
-            
+
             if not pacgums['total_pacgums']:
                 state = "next level"
                 level += 1
 
                 if level == 11:
-                    state = ''
-                
+                    state = 'input'
+
 
             if not config['lives']:
                 state = "game over"

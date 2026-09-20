@@ -6,6 +6,7 @@ from game import movement, create_maze, draw_pacgums, move, get_score
 from assets import BACKGROUNDS
 from time import time
 from ghost import Ghost, GhostType
+from name_parser import Name, input_name
 
 
 def run_game(keys: dict[str, int]) -> None:
@@ -27,7 +28,6 @@ def run_game(keys: dict[str, int]) -> None:
     lives = keys["lives"]
     game_end = False
     level = 1
-
     Ghost.maze_object = maze_obj
     Ghost.ghost_speed = 8
     ghosts = []
@@ -46,10 +46,12 @@ def run_game(keys: dict[str, int]) -> None:
             y = y - y % 48
 
             if not keys["lives"]:
-                state = "main"
+
+                state = "input"
                 keys["lives"] = lives
                 converted = False
                 game_end = True
+                player_name = Name(player_name="Nawar")
 
             while converted:
 
@@ -59,14 +61,6 @@ def run_game(keys: dict[str, int]) -> None:
                     converted = False
 
         elif state == "next level":
-
-            next_level_pause = pygame.time.get_ticks()
-            game_end = True
-
-            while game_end:
-
-                if pygame.time.get_ticks() - next_level_pause > 2000:
-                    game_end = False
 
             if level < 10:
                 maze, maze_obj = create_maze(0)
@@ -81,6 +75,17 @@ def run_game(keys: dict[str, int]) -> None:
                 start_time = time()
                 converted = False
                 Ghost.maze_object = maze_obj
+
+        if state == "input":
+
+            next_level_pause = pygame.time.get_ticks()
+            game_end = True
+
+            while game_end:
+
+                if pygame.time.get_ticks() - next_level_pause > 2000:
+                    game_end = False
+            input_name(window, player_name, state, points)
 
         elif state != "game":
             game_over_time = pygame.time.get_ticks()
