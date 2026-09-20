@@ -29,6 +29,8 @@ selected_resume_img = pygame.image.load('assets/menu/resume2.png')
 menu_img = pygame.image.load('assets/menu/menu.png')
 selected_menu_img = pygame.image.load('assets/menu/menu2.png')
 
+input_img = pygame.image.load('assets/menu/input.png')
+
 MENU_IMAGES = {
     'background': background, 'controls_window': controls_window,
     'start_img': start_img, 'selected_start_img': selected_start_img,
@@ -39,7 +41,7 @@ MENU_IMAGES = {
     'selected_quit_img': selected_quit_img, 'scoreboard_img': scoreboard_img,
     'border_img': border_img, 'pause_img': pause_img, 'resume_img': resume_img,
     'selected_resume_img': selected_resume_img, 'menu_img': menu_img,
-    'selected_menu_img': selected_menu_img
+    'selected_menu_img': selected_menu_img, 'input_img': input_img
 }
 
 g_0 = pygame.image.load("assets/game/0.png")

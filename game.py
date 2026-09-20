@@ -4,6 +4,8 @@ from assets import GAME_IMAGES
 from typing import Any, Optional
 from time import time
 from ghost import Ghost, GhostType, MOVE_GHOST
+from random import randint
+
 
 pacman_idx = 3
 score = 0
@@ -81,14 +83,17 @@ def draw_pacgums(maze: list[list[int]],
         for cell in row:
 
             if (cell != 15 and (x, y) not in super_pacgums and
-                    (x, y) not in ghosts):
+                    (x, y) not in ghosts) and randint(0, 1):
+
                 pacgums[(x, y)] = 1
                 total_pacgums += 1
+
             else:
                 pacgums[(x, y)] = 0
             x += 48
 
-    pacgums['total_pacgums'] = total_pacgums
+    pacgums['total_pacgums'] = total_pacgums + 4
+    # pacgums['total_pacgums'] -= 350
     pacgums['super'] = super_pacgums
     pacgums['ghosts'] = ghosts
     return pacgums
@@ -125,11 +130,13 @@ def consume_pacgum(keys: dict[str, int], pacgums: dict[Any, Any],
     if pacgums[(x, y)]:
         score += keys['points_per_pacgum']
         pacgums[(x, y)] = 0
+        pacgums['total_pacgums'] -= 1
 
     elif (x, y) in pacgums['super']:
         score += keys['points_per_super_pacgum']
         pacgums['super'].remove((x, y))
         super_start_time = pygame.time.get_ticks()
+        pacgums['total_pacgums'] -= 1
 
     return pacgums
 
@@ -192,7 +199,6 @@ def movement(window: pygame.Surface, maze: list[list[int]],
              x: int, y: int, pacgums: dict[Any, Any],
              config: dict[str, int], start_time: float,
              points: dict[str, int], paused_time: int,
-             maze_obj: MazeGenerator, speed: int,
              converted: bool, game_score: int,
              level: int, ghosts: list[Ghost]) -> (
         tuple[int, int, bool, str, float]):
@@ -214,7 +220,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         if x % 48 == 0 and y % 48 == 0:
             pacgums = consume_pacgum(config, pacgums, x, y)
 
-        if pygame.time.get_ticks() - super_start_time > 7000:
+        if pygame.time.get_ticks() - super_start_time > 7000 or not super_start_time:
             is_super = False
         else:
             is_super = True
@@ -271,7 +277,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height) // 48
+            row = (y - height + 48) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
@@ -304,11 +310,16 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
                     for ghost in ghosts:
                         ghost.follow_path(window)
+
             
-            if score == (pacgums['total_pacgums'] * config['points_per_pacgum'] +
-                         4 * config['points_per_super_pacgum']):
+            if not pacgums['total_pacgums']:
                 state = "next level"
                 level += 1
+
+                if level == 11:
+                    state = ''
+                
+
             if not config['lives']:
                 state = "game over"
 
@@ -343,8 +354,9 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                             pacman_idx = 3
 
         font = pygame.font.Font(GAME_IMAGES['font'], 50)
-        ready_text = font.render(f"   {config["lives"]} lives\n\n Be careful !", True, (242, 221, 176))
-        
+        ready_text = font.render(f"   {config["lives"] - 1} lives\
+                                 \n\n Be careful !", True, (242, 221, 176))
+
         for ghost in ghosts:
 
             collided = ghost.check_collision((x, y), width, height)
@@ -358,20 +370,24 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                     window.blit(GAME_IMAGES["blur"], (0, 0))
 
                     if config['lives']:
-                        window.blit(ready_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
+                        window.blit(ready_text, (points['width'] // 2 - 300,
+                                                 points['height'] // 2 - 100))
                     else:
-                        over_text = font.render("Game Over :( ", True, (242, 221, 176))
-                        window.blit(over_text, (points['width'] // 2 - 300, points['height'] // 2 - 100))
+                        over_text = font.render("Game Over :( ",
+                                                True, (242, 221, 176))
+                        window.blit(over_text, (points['width'] // 2 - 300,
+                                                points['height'] // 2 - 100))
 
                 else:
                     score += config['points_per_ghost']
                     ghost.eat_ghost()
 
-    elif state == 'next level':
+    if state == 'next level':
 
         level_text = font.render(f"Level {level}", True, (242, 221, 176))
         window.blit(GAME_IMAGES["blur"], (0, 0))
-        window.blit(level_text, (points['width'] // 2 - 100, points['height'] // 2 - 100))
+        window.blit(level_text, (points['width'] // 2 - 120,
+                                 points['height'] // 2 - 100))
 
     pygame.display.update()
     return x, y, running, state, pause_start_time, direction, converted

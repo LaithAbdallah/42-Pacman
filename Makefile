@@ -7,7 +7,7 @@ venv:
 	@python -m venv venv
 
 install: venv
-	@$(PIP) install pygame-ce commentjson flake8 mypy
+	@$(PIP) install pygame-ce commentjson flake8 mypy pydantic
 	@$(PIP) install mazegenerator-2.1.0-py3-none-any.whl
 
 
