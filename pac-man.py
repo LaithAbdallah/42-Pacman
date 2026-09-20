@@ -5,6 +5,7 @@ from menu import create_menu, pause_game
 from game import movement, create_maze, draw_pacgums, move, get_score
 from assets import BACKGROUNDS, GAME_IMAGES
 from time import time
+from ghost import Ghost, GhostType
 
 
 def run_game(keys: dict[str, int]) -> None:
@@ -26,6 +27,10 @@ def run_game(keys: dict[str, int]) -> None:
     lives = keys["lives"]
     game_end = False
     level = 1
+
+    Ghost.maze_object = maze_obj
+    Ghost.ghost_speed = 8
+    ghosts = []
 
     while running:
         score = get_score()
@@ -86,6 +91,13 @@ def run_game(keys: dict[str, int]) -> None:
             running, state, idx, start_time, points = create_menu(window,
                                                                   state, idx,
                                                                   points)
+            # Put them here so points is initialized
+            Ghost.maze_points = points
+            ghosts = [Ghost(GhostType.INKY, False,),
+                      Ghost(GhostType.CLYDE, False),
+                      Ghost(GhostType.BLINKY, False),
+                      Ghost(GhostType.PINKY, False)]
+                    
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             y = y - y % 48
             pacgums = draw_pacgums(maze, points)
@@ -101,7 +113,7 @@ def run_game(keys: dict[str, int]) -> None:
                                                          keys, start_time,
                                                          points,
                                                         total_paused_time,
-                                                        maze_obj, speed, converted, score, level)
+                                                        maze_obj, speed, converted, score, level, ghosts)
             if direction is not None:
                 x, y = move(x, y, speed)
         pygame.display.update()
