@@ -3,7 +3,7 @@ from sys import argv
 from configuration import Configuration
 from menu import create_menu, pause_game
 from game import movement, create_maze, draw_pacgums, move, get_score
-from assets import BACKGROUNDS
+from assets import BACKGROUNDS, GAME_IMAGES
 from time import time
 from ghost import Ghost, GhostType
 from name_parser import Name, input_name
@@ -47,11 +47,12 @@ def run_game(keys: dict[str, int]) -> None:
 
             if not keys["lives"]:
 
+                player = Name(player_name="firsttime")
                 state = "input"
                 keys["lives"] = lives
                 converted = False
                 game_end = True
-                player_name = Name(player_name="Nawar")
+  
 
             while converted:
 
@@ -78,14 +79,15 @@ def run_game(keys: dict[str, int]) -> None:
 
         if state == "input":
 
-            next_level_pause = pygame.time.get_ticks()
+            game_end_time = pygame.time.get_ticks()
             game_end = True
 
             while game_end:
 
-                if pygame.time.get_ticks() - next_level_pause > 2000:
+                if pygame.time.get_ticks() - game_end_time > 2000:
                     game_end = False
-            input_name(window, player_name, state, points)
+
+            state = input_name(window, player, state, points)
 
         elif state != "game":
             game_over_time = pygame.time.get_ticks()

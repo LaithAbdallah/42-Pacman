@@ -277,7 +277,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height) // 48
+            row = (y - height + 48) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
