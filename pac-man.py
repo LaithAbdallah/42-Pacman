@@ -9,7 +9,7 @@ from ghost import Ghost, GhostType
 from name_parser import Name, input_name
 
 
-def run_game(keys: dict[str, int]) -> None:
+def run_game(keys: dict[str, int], state) -> None:
 
     pygame.init()
     window = pygame.display.set_mode((1920, 1080), pygame.RESIZABLE)
@@ -31,7 +31,6 @@ def run_game(keys: dict[str, int]) -> None:
     Ghost.maze_object = maze_obj
     Ghost.ghost_speed = 8
     ghosts = []
-    font = pygame.font.Font(GAME_IMAGES['font'], 28)
 
     while running:
         score = get_score()
@@ -90,7 +89,7 @@ def run_game(keys: dict[str, int]) -> None:
 
             running = False
 
-        elif state != "game":
+        elif state != "game" and state != "pause":
             game_over_time = pygame.time.get_ticks()
 
             while game_end:
@@ -126,12 +125,11 @@ def run_game(keys: dict[str, int]) -> None:
             if direction is not None:
                 x, y = move(x, y, speed)
                 
-        pygame.display.update()
-
     if state == 'input':
 
         if(input_name(window, points)):
-            run_game(keys)
+            state = "main"
+            run_game(keys, state)
             
         
     pygame.quit()
@@ -144,7 +142,7 @@ def main() -> None:
         return
 
     Configuration.load_config()
-    run_game(Configuration.specs)
+    run_game(Configuration.specs, "main")
 
 
 if __name__ == '__main__':

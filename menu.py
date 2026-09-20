@@ -85,6 +85,7 @@ def create_menu(window: pygame.Surface, state: str,
 
     if state == "controls":
         window.blit(MENU_IMAGES['controls_window'], (481, 340))
+    pygame.display.update()
 
     return running, state, selected_idx, start_time, points
 
@@ -177,5 +178,7 @@ def pause_game(window: pygame.Surface, running: bool, idx: int,
         else:
             window.blit(MENU_IMAGES["menu_img"],
                         (center[0] + 100, center[1] + 325))
+
+    pygame.display.update()
 
     return state, running, idx, paused_time
