@@ -1,11 +1,11 @@
-from pydantic import BaseModel, Field, model_validator, ValidationError
+from pydantic import BaseModel, Field, model_validator, ValidationError, ConfigDict
 import pygame
 from assets import MENU_IMAGES, GAME_IMAGES
 
 
 class Name(BaseModel):
-
-    player_name: str =  Field(min_length=0, max_length=10)
+    model_config = ConfigDict(validate_assignment=True)
+    player_name: str =  Field(min_length=1, max_length=10)
 
     @model_validator(mode='after')
     def validate_name(self) -> 'Name':
@@ -13,8 +13,8 @@ class Name(BaseModel):
         for char in self.player_name:
             if not char.isspace() and not char.isalnum():
                 raise ValueError(f"String can't have '{char}' in it")
-        # if not self.player_name:
-        #     raise ValueError("String can't be empty")
+        if not self.player_name:
+            raise ValueError("String can't be empty")
         return self
 
 
@@ -24,13 +24,14 @@ def input_name(window: pygame.Surface,points: dict[str, int]):
 
     clock = pygame.time.Clock()
 
-    try:
-        player = Name(player_name='')
-    except ValidationError as error:
-        print(error.errors()[0]["msg"].replace("Value error, ", ""))
+
+    player = Name(player_name='f1rs771m3')
+    error_msg = "String can't be empty"
+
     
     points = (points['width'] // 2 - 550, points['height'] // 2 - 200)
     font = pygame.font.Font(GAME_IMAGES['font'], 80)
+    error_font = pygame.font.Font(GAME_IMAGES['font'], 15)
 
     pygame.key.start_text_input()
     running = True
@@ -45,18 +46,38 @@ def input_name(window: pygame.Surface,points: dict[str, int]):
                 running = False
 
             if event.type == pygame.TEXTINPUT:
-                player.player_name += event.text
+
+                try:
+                    if player.player_name == 'f1rs771m3':
+                        player.player_name = '' + event.text
+                        error_msg = ''
+                    else:
+                        player.player_name = player.player_name + event.text
+                except ValidationError as error:
+                    error_msg = error.errors()[0]["msg"].replace("Value error, ", "")
 
             if event.type == pygame.KEYDOWN:
 
                 if event.key == pygame.K_BACKSPACE:
-                    player.player_name = player.player_name[:-1]
+                    try:
+                        player.player_name = player.player_name[:-1]
+                    except ValidationError as error:
+                                        error_msg = error.errors()[0]["msg"].replace("Value error, ", "")
+                    else:
+                        error_msg = ''
+
                 elif event.key == pygame.K_ESCAPE:
                     continue
-            
-        name_text = font.render(player.player_name, True, (242, 221, 176))
 
-        window.blit(name_text, (points[0] + 200 - len(player.player_name * 12), points[1] + 120))
+        if error_msg:
+            error_text = error_font.render(error_msg, True, (255, 14, 14))
+
+        name_text = font.render(player.player_name, True, (242, 221, 176))
+        if player.player_name == 'f1rs771m3':
+            name_text = font.render('', True, (242, 221, 176))
+        window.blit(name_text, (points[0] + 280 - len(player.player_name * 12), points[1] + 120))
+        if error_msg:
+            window.blit(error_text, (points[0] + 250, points[1] + 220))
         pygame.display.update()
     
         clock.tick(60)
