@@ -52,7 +52,7 @@ def run_game(keys: dict[str, int], state) -> None:
                 keys["lives"] = lives
                 converted = False
                 game_end = True
-  
+                win_loss = "Loss"
 
             while converted:
 
@@ -76,7 +76,9 @@ def run_game(keys: dict[str, int], state) -> None:
                 start_time = time()
                 converted = False
                 Ghost.maze_object = maze_obj
-
+            else:
+                state = "input"
+                win_loss = "Win"
         if state == "input":
 
             game_end_time = pygame.time.get_ticks()
@@ -127,7 +129,7 @@ def run_game(keys: dict[str, int], state) -> None:
                 
     if state == 'input':
 
-        if(input_name(window, points)):
+        if(input_name(window, points, win_loss)):
             state = "main"
             run_game(keys, state)
             

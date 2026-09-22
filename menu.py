@@ -81,7 +81,7 @@ def create_menu(window: pygame.Surface, state: str,
         window.blit(MENU_IMAGES['scoreboard_img'], (1500, 225))
         window.blit(MENU_IMAGES['border_img'], (1500, 310))
 
-        display_highscores(window)
+        data = display_highscores(window)
 
     if state == "controls":
         window.blit(MENU_IMAGES['controls_window'], (481, 340))
@@ -132,7 +132,7 @@ def display_highscores(window: pygame.Surface) -> None:
             y += 40
             order += 1
             window.blit(text, (x, y))
-
+    return data
 
 def pause_game(window: pygame.Surface, running: bool, idx: int,
                points: dict[str, int], start_time: float) -> \
