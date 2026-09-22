@@ -1,4 +1,4 @@
-from pydantic import BaseModel, model_validator, ValidationError, ConfigDict
+from pydantic import BaseModel, Field,  model_validator, ValidationError, ConfigDict
 import pygame
 from assets import MENU_IMAGES, GAME_IMAGES
 from game import get_score
@@ -7,7 +7,7 @@ import json
 
 class Name(BaseModel):
     model_config = ConfigDict(validate_assignment=True)
-    player_name: str
+    player_name: str = Field(max_length=10)
 
     @model_validator(mode='after')
     def validate_name(self) -> 'Name':
@@ -17,8 +17,6 @@ class Name(BaseModel):
                 raise ValueError(f"String can't have '{char}' in it")
         if not self.player_name:
             raise ValueError("String can't be empty")
-        if len(self.player_name) >= 11:
-            raise ValueError("String should have at most 10 characters")
         return self
 
 
@@ -32,6 +30,7 @@ def save_score(player: Name):
 
 def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
 
+    valid = True
     clock = pygame.time.Clock()
     player = Name(player_name=' ')
 
@@ -65,6 +64,9 @@ def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
                     error_msg = ''
                 except ValidationError as error:
                     error_msg = error.errors()[0]["msg"].replace("Value error, ", "")
+                    valid = False
+                else:
+                    valid = True
 
             if event.type == pygame.KEYDOWN:
 
@@ -75,11 +77,14 @@ def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
 
                     except ValidationError as error:
                         error_msg = error.errors()[0]["msg"].replace("Value error, ", "")
+                        valid = False
                     else:
                         error_msg = ''
+                        valid = True
+
 
                 elif event.key == pygame.K_RETURN:
-                    if player.player_name.strip() and len(player.player_name) <= 10:
+                    if valid:
                         save_score(player)
                         return True
                 elif event.key == pygame.K_ESCAPE:
