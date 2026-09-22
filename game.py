@@ -12,7 +12,7 @@ score = 0
 idx = 0
 direction = None
 super_start_time = 0.0
-
+kill = False
 
 def get_coordinates(indx: tuple[int, int],
                     points: tuple[str, int]) -> tuple[int, int]:
@@ -235,6 +235,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
     global direction
     global pacman_idx
     global score
+    global kill
 
     score = game_score
     running = True
@@ -336,6 +337,12 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                         state = "pause"
                         pause_start_time = time()
 
+                    if (event.key == pygame.K_k) and cheat:
+                        if kill:
+                            kill = False
+                        else:
+                            kill = True
+
                 if event.type == pygame.QUIT:
                     state = "pause"
                     pause_start_time = time()
@@ -345,7 +352,6 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
                     for ghost in ghosts:
                         ghost.follow_path(window)
-
 
             if not pacgums['total_pacgums']:
                 state = "next level"
@@ -398,7 +404,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
             if collided:
 
-                if not is_super:
+                if not is_super and not kill:
 
                     config['lives'] -= 1
                     state = "collision"
@@ -412,7 +418,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                                                 True, (242, 221, 176))
                         window.blit(over_text, (points['width'] // 2 - 300,
                                                 points['height'] // 2 - 100))
-
+                # elif cheat and
                 else:
                     score += config['points_per_ghost']
                     ghost.eat_ghost()
