@@ -99,7 +99,7 @@ def run_game(keys: dict[str, int], state) -> None:
                 if pygame.time.get_ticks() - game_over_time > 2000:
                     game_end = False
 
-            running, state, idx, start_time, points = create_menu(window,
+            running, state, idx, start_time, points, cheat = create_menu(window,
                                                                   state, idx,
                                                                   points)
             # Put them here so points is initialized
@@ -122,18 +122,18 @@ def run_game(keys: dict[str, int], state) -> None:
             x, y, running, state, pause_start,\
             direction, converted = movement(window, maze, x, y, pacgums, keys,
                                  start_time, points, total_paused_time,
-                                 converted, score, level, ghosts)
+                                 converted, score, level, ghosts, cheat)
 
             if direction is not None:
                 x, y = move(x, y, speed)
-                
+
     if state == 'input':
 
         if(input_name(window, points, win_loss)):
             state = "main"
             run_game(keys, state)
-            
-        
+
+
     pygame.quit()
 
 

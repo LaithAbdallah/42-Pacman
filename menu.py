@@ -12,6 +12,7 @@ def create_menu(window: pygame.Surface, state: str,
 
     start_time = 0.0
     running = True
+    cheat = False
 
     for event in pygame.event.get():
 
@@ -40,7 +41,9 @@ def create_menu(window: pygame.Surface, state: str,
                     elif selected_idx == 1:
                         state = "controls"
                     elif selected_idx == 2:
-                        pass
+                        state = "game"
+                        start_time = time()
+                        cheat = True
                     elif selected_idx == 3:
                         pass
                     elif selected_idx == 4:
@@ -81,13 +84,13 @@ def create_menu(window: pygame.Surface, state: str,
         window.blit(MENU_IMAGES['scoreboard_img'], (1500, 225))
         window.blit(MENU_IMAGES['border_img'], (1500, 310))
 
-        data = display_highscores(window)
+        display_highscores(window)
 
     if state == "controls":
         window.blit(MENU_IMAGES['controls_window'], (481, 340))
     pygame.display.update()
 
-    return running, state, selected_idx, start_time, points
+    return running, state, selected_idx, start_time, points, cheat
 
 
 def display_highscores(window: pygame.Surface) -> None:
@@ -132,7 +135,7 @@ def display_highscores(window: pygame.Surface) -> None:
             y += 40
             order += 1
             window.blit(text, (x, y))
-    return data
+
 
 def pause_game(window: pygame.Surface, running: bool, idx: int,
                points: dict[str, int], start_time: float) -> \

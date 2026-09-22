@@ -87,7 +87,7 @@ blinky_right = pygame.image.load('assets/game/blinky_right.png')
 blinky_left = pygame.image.load('assets/game/blinky_left.png')
 blinky_up = pygame.image.load('assets/game/blinky_up.png')
 blinky_down = pygame.image.load('assets/game/blinky_down.png')
-
+gate = pygame.image.load('assets/game/gate.png')
 blur = pygame.image.load("assets/game/blurred.png")
 
 heart = pygame.image.load('assets/game/heart.png')
@@ -105,7 +105,7 @@ GAME_IMAGES = {
     'pinky_right': pinky_right, 'pinky_down': pinky_down,
     'blinky_up': blinky_up, 'blinky_left': blinky_left,
     'blinky_right': blinky_right, 'blinky_down': blinky_down,
-    'heart': heart, "blur": blur
+    'heart': heart, "blur": blur, "gate": gate
 }
 
 bg1 = pygame.image.load('assets/background/background1.png')

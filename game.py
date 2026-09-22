@@ -14,6 +14,34 @@ direction = None
 super_start_time = 0.0
 
 
+def get_coordinates(indx: tuple[int, int],
+                    points: tuple[str, int]) -> tuple[int, int]:
+
+    column, row = indx
+
+    x = ((points['width'] - (28 * 48)) // 2) + column * 48
+    y = ((points['height'] - (14 * 48)) // 2) + row * 48
+
+    y -= y % 48  # So y becomes divisble by 48.
+
+    return (x, y)
+
+
+def cheat_mode(window: pygame.Surface, points: tuple[int, int]):
+
+    geat_point = {(0, 6): get_coordinates((27, 6), points),
+                  (27, 6): get_coordinates((0, 6), points),
+                  (13, 0): get_coordinates((13, 13), points),
+                  (13, 13): get_coordinates((13, 0), points)
+                  }
+    window.blit(GAME_IMAGES["gate"], (get_coordinates((0, 6), points)))
+    window.blit(GAME_IMAGES["gate"], (get_coordinates((27, 6), points)))
+    window.blit(GAME_IMAGES["gate"], (get_coordinates((13, 13), points)))
+    window.blit(GAME_IMAGES["gate"], (get_coordinates((13, 0), points)))
+
+    return geat_point
+
+
 def count_time(first_time: float, second_time: float) -> int:
 
     return int(second_time - first_time)
@@ -200,7 +228,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
              config: dict[str, int], start_time: float,
              points: dict[str, int], paused_time: int,
              converted: bool, game_score: int,
-             level: int, ghosts: list[Ghost]) -> (
+             level: int, ghosts: list[Ghost], cheat) -> (
         tuple[int, int, bool, str, float]):
 
     global idx
@@ -266,6 +294,8 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         display_maze(window, maze, pacgums, pacgums['super'],
                      pacgums['ghosts'], points)
         draw_pacman(window, pacman_idx, x, y)
+        if cheat:
+            geat_point = cheat_mode(window, points)
 
         ghost_names = ['inky', 'clyde', 'blinky', 'pinky']
         for i in range(len(ghosts)):
@@ -277,7 +307,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height + 48) // 48
+            row = (y - height) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
@@ -285,6 +315,11 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         if (x / 2) % 24 == 0 and (y / 2) % 24 == 0:
 
             height -= height % 48
+
+            if cheat:
+                geat = Ghost.get_indices((x, y), width, height)
+                if geat in geat_point.keys():
+                    x, y = geat_point[geat]
 
             chase_times = {
                 'inky': 5000, 'clyde': 4000, 'blinky': 6000, 'pinky': 3000
