@@ -1,9 +1,8 @@
-from pydantic import BaseModel, Field, model_validator, ValidationError, ConfigDict
+from pydantic import BaseModel, model_validator, ValidationError, ConfigDict
 import pygame
 from assets import MENU_IMAGES, GAME_IMAGES
 from game import get_score
 import json
-# from menu import display_highscores
 
 
 class Name(BaseModel):
@@ -35,9 +34,12 @@ def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
 
     clock = pygame.time.Clock()
     player = Name(player_name=' ')
-    error_msg = "String can't be empty"
 
-    
+    try:
+        player.player_name = player.player_name[:-1]
+    except:
+        error_msg = "String can't be empty"
+
     points = (points['width'] // 2 - 550, points['height'] // 2 - 200)
     font = pygame.font.Font(GAME_IMAGES['font'], 80)
     text_font = pygame.font.Font(GAME_IMAGES['font'], 42)
@@ -87,7 +89,7 @@ def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
             error_text = error_font.render(error_msg, True, (255, 14, 14))
 
         name_text = font.render(player.player_name, True, (242, 221, 176))
-        window.blit(name_text, (points[0] + 300 - len(player.player_name * 20),
+        window.blit(name_text, (points[0] + 350 - len(player.player_name * 20),
                                 points[1] + 120))
         if error_msg:
             window.blit(error_text, (points[0] + 250, points[1] + 220))
