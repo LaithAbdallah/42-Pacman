@@ -283,6 +283,17 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         window.blit(GAME_IMAGES['heart'], (width + 1240, height - 70))
         window.blit(lives_left, (width + 1290, height - 52))
 
+        if cheat:
+            text = 'ON' if invincible else 'OFF'
+            invincibility_text = font.render(f'-K to toggle invincibility  invincibility: {text}', True, (135, 165, 185))
+            skip_level_text = font.render('-N to skip level', True, (135, 165, 185))
+            add_heart_text = font.render('-H to add a heart', True, (135, 165, 185))
+
+            window.blit(invincibility_text, (288, 880))
+            window.blit(skip_level_text, (288, 920))
+            window.blit(add_heart_text, (700, 920))
+
+
         if not converted:
 
             types = [GhostType.INKY, GhostType.CLYDE, GhostType.BLINKY,
@@ -337,8 +348,14 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                         state = "pause"
                         pause_start_time = time()
 
-                    if event.key == pygame.K_k and cheat:
-                        invincible = not invincible
+                    if cheat:
+
+                        if event.key == pygame.K_k:
+                            invincible = not invincible 
+                        elif event.key == pygame.K_n:
+                            state = "next level"
+                        elif event.key == pygame.K_h:
+                            config['lives'] += 1
 
                 if event.type == pygame.QUIT:
                     state = "pause"
@@ -350,13 +367,8 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                     for ghost in ghosts:
                         ghost.follow_path(window)
 
-            if score % 100 == 0:
+            if not pacgums['total_pacgums']:
                 state = "next level"
-                level += 1
-
-                if level == 11:
-                    state = 'input'
-
 
             if not config['lives']:
                 state = "game over"
@@ -421,9 +433,9 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                     score += config['points_per_ghost']
                     ghost.eat_ghost()
 
-    if state == 'next level':
+    if state == 'next level' and level < 10:
 
-        level_text = font.render(f"Level {level}", True, (242, 221, 176))
+        level_text = font.render(f"Level {level + 1}", True, (242, 221, 176))
         window.blit(GAME_IMAGES["blur"], (0, 0))
         window.blit(level_text, (points['width'] // 2 - 120,
                                  points['height'] // 2 - 100))
