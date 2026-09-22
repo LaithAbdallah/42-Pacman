@@ -12,7 +12,7 @@ score = 0
 idx = 0
 direction = None
 super_start_time = 0.0
-kill = False
+invincible = False
 
 def get_coordinates(indx: tuple[int, int],
                     points: tuple[str, int]) -> tuple[int, int]:
@@ -228,14 +228,14 @@ def movement(window: pygame.Surface, maze: list[list[int]],
              config: dict[str, int], start_time: float,
              points: dict[str, int], paused_time: int,
              converted: bool, game_score: int,
-             level: int, ghosts: list[Ghost], cheat) -> (
+             level: int, ghosts: list[Ghost], cheat: bool) -> (
         tuple[int, int, bool, str, float]):
 
     global idx
     global direction
     global pacman_idx
     global score
-    global kill
+    global invincible
 
     score = game_score
     running = True
@@ -337,11 +337,8 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                         state = "pause"
                         pause_start_time = time()
 
-                    if (event.key == pygame.K_k) and cheat:
-                        if kill:
-                            kill = False
-                        else:
-                            kill = True
+                    if event.key == pygame.K_k and cheat:
+                        invincible = not invincible
 
                 if event.type == pygame.QUIT:
                     state = "pause"
@@ -403,8 +400,10 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             collided = ghost.check_collision((x, y), width, height)
 
             if collided:
-
-                if not is_super and not kill:
+                
+                if invincible and cheat:
+                    continue
+                if not is_super:
 
                     config['lives'] -= 1
                     state = "collision"
@@ -418,8 +417,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                                                 True, (242, 221, 176))
                         window.blit(over_text, (points['width'] // 2 - 300,
                                                 points['height'] // 2 - 100))
-                # elif cheat and
-                else:
+                elif is_super:
                     score += config['points_per_ghost']
                     ghost.eat_ghost()
 

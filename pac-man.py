@@ -31,6 +31,7 @@ def run_game(keys: dict[str, int], state) -> None:
     Ghost.maze_object = maze_obj
     Ghost.ghost_speed = 8
     ghosts = []
+    cheat = False
 
     while running:
         score = get_score()
