@@ -29,7 +29,7 @@ def get_coordinates(indx: tuple[int, int],
 
 def cheat_mode(window: pygame.Surface, points: tuple[int, int]):
 
-    geat_point = {(0, 6): get_coordinates((27, 6), points),
+    gate_points = {(0, 6): get_coordinates((27, 6), points),
                   (27, 6): get_coordinates((0, 6), points),
                   (13, 0): get_coordinates((13, 13), points),
                   (13, 13): get_coordinates((13, 0), points)
@@ -39,7 +39,7 @@ def cheat_mode(window: pygame.Surface, points: tuple[int, int]):
     window.blit(GAME_IMAGES["gate"], (get_coordinates((13, 13), points)))
     window.blit(GAME_IMAGES["gate"], (get_coordinates((13, 0), points)))
 
-    return geat_point
+    return gate_points
 
 
 def count_time(first_time: float, second_time: float) -> int:
@@ -295,7 +295,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                      pacgums['ghosts'], points)
         draw_pacman(window, pacman_idx, x, y)
         if cheat:
-            geat_point = cheat_mode(window, points)
+            gate_points = cheat_mode(window, points)
 
         ghost_names = ['inky', 'clyde', 'blinky', 'pinky']
         for i in range(len(ghosts)):
@@ -317,9 +317,9 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             height -= height % 48
 
             if cheat:
-                geat = Ghost.get_indices((x, y), width, height)
-                if geat in geat_point.keys():
-                    x, y = geat_point[geat]
+                gate = Ghost.get_indices((x, y), width, height)
+                if gate in gate_points.keys():
+                    x, y = gate_points[gate]
 
             chase_times = {
                 'inky': 5000, 'clyde': 4000, 'blinky': 6000, 'pinky': 3000
