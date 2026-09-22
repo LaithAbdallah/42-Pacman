@@ -350,7 +350,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                     for ghost in ghosts:
                         ghost.follow_path(window)
 
-            if not pacgums['total_pacgums']:
+            if score % 100 == 0:
                 state = "next level"
                 level += 1
 
@@ -400,7 +400,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             collided = ghost.check_collision((x, y), width, height)
 
             if collided:
-                
+
                 if invincible and cheat and not is_super:
                     continue
                 if not is_super and not ghost.is_dead:

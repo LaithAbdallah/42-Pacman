@@ -40,7 +40,7 @@ def run_game(keys: dict[str, int], state) -> None:
                                                           running, idx, points,
                                                           pause_start)
             total_paused_time += paused_time
-        elif state == "collision":
+        elif state == "collision" or state == "next level":
             death_time = pygame.time.get_ticks()
 
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
@@ -58,10 +58,10 @@ def run_game(keys: dict[str, int], state) -> None:
 
                 if pygame.time.get_ticks() - death_time > 2000:
 
-                    state = "game"
+                    state = "next level"
                     converted = False
 
-        elif state == "next level":
+        if state == "next level":
 
             if level < 10:
                 maze, maze_obj = create_maze(0)
@@ -99,8 +99,7 @@ def run_game(keys: dict[str, int], state) -> None:
                 if pygame.time.get_ticks() - game_over_time > 2000:
                     game_end = False
 
-            running, state, idx, start_time, points,
-            cheat = create_menu(window, state, idx, points)
+            running, state, idx, start_time, points, cheat = create_menu(window, state, idx, points)
 
             # Put them here so points is initialized
             Ghost.maze_points = points
