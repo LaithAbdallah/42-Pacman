@@ -31,6 +31,7 @@ class Ghost:
         self.path_time: float = 0.0
         self.step_count: int = 0
         self.death_time: float
+        self.is_dead: bool = False
 
         self.convert_position()
         if not dead:
@@ -135,6 +136,7 @@ class Ghost:
             if pygame.time.get_ticks() - self.death_time > milliseconds:
 
                 self.death_time = 0.0
+                self.is_dead = False
                 return True
 
         return False
@@ -172,3 +174,4 @@ class Ghost:
 
         self.death_time = pygame.time.get_ticks()
         self.__init__(self.type, True)
+        self.is_dead = True

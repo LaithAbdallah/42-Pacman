@@ -401,9 +401,9 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
             if collided:
                 
-                if invincible and cheat:
+                if invincible and cheat and not is_super:
                     continue
-                if not is_super:
+                if not is_super and not ghost.is_dead:
 
                     config['lives'] -= 1
                     state = "collision"
@@ -417,7 +417,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                                                 True, (242, 221, 176))
                         window.blit(over_text, (points['width'] // 2 - 300,
                                                 points['height'] // 2 - 100))
-                elif is_super:
+                elif is_super and not ghost.is_dead:
                     score += config['points_per_ghost']
                     ghost.eat_ghost()
 
