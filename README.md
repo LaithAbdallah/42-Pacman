@@ -55,13 +55,13 @@ make clean   # remove venv, caches and __pycache__
 - In cheat mode: `K` toggle invincibility, `N` skip level, `H` add a life
 
 ## Resources
-- [pygame-ce documentation](https://pyga.me/docs/)
+- [pygame tutorial](https://www.youtube.com/playlist?list=PLzMcBGfZo4-lp3jAExUCewBfMx3UZFkh5)
 - [Pac-Man arcade game — original rules and ghost behavior](https://en.wikipedia.org/wiki/Pac-Man)
 - [Pydantic documentation](https://docs.pydantic.dev/) — used for validating player name input
 - [commentjson](https://pypi.org/project/commentjson/) — used for the JSON-with-comments config loader
 
-**AI usage:** AI assistance (Claude) was used to help debug pygame/virtual
-environment conflicts during development and to draft/structure this
+**AI usage:** AI was used to generate maze images, ghosts,
+menu and pause images, help with docstrings and to draft/structure this
 README's sections from the project's existing source code.
 
 ## Configuration

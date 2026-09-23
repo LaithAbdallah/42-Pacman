@@ -3,7 +3,7 @@ from sys import argv
 from configuration import Configuration
 from menu import create_menu, pause_game
 from game import movement, create_maze, draw_pacgums, move, get_score
-from assets import BACKGROUNDS
+from assets import GAME_IMAGES
 from time import time
 from ghost import Ghost, GhostType
 from name_parser import input_name
@@ -40,7 +40,7 @@ def run_game(keys: dict[str, int], state: str) -> None:
                                                           running, idx, points,
                                                           pause_start)
             total_paused_time += paused_time
-            win_loss = "Loss"
+            win_loss = "Lost"
         elif state == "collision" or state == "next level":
             death_time = pygame.time.get_ticks()
 
@@ -119,7 +119,7 @@ def run_game(keys: dict[str, int], state: str) -> None:
             level = 1
             converted = False
         if state == "game":
-            window.blit(BACKGROUNDS['21'], (0, 0))
+            window.blit(GAME_IMAGES['bg'], (0, 0))
             x, y, running, state, pause_start, direction, \
                 converted = movement(window, maze, x, y, pacgums,
                                      keys, start_time, points,

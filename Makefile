@@ -24,7 +24,7 @@ clean:
 	@rm -rf ./venv
 
 lint:
-	@flake8 . --exclude=venv
-	@mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	@$(PYTHON) -m flake8 . --exclude=venv
+	@$(PYTHON) -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 .PHONY: venv install run debug clean lint

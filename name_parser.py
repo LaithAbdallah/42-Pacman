@@ -33,7 +33,7 @@ def save_score(player: Name) -> None:
 def input_name(window: pygame.Surface, points: dict[str, int],
                win_loss: str) -> bool:
 
-    valid = True
+    valid = False
     clock = pygame.time.Clock()
     player = Name(player_name=' ')
 

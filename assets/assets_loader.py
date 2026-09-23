@@ -12,9 +12,6 @@ selected_controls_img = pygame.image.load('assets/menu/controls2.png')
 cheat_img = pygame.image.load('assets/menu/cheat.png')
 selected_cheat_img = pygame.image.load('assets/menu/cheat2.png')
 
-settings_img = pygame.image.load('assets/menu/settings.png')
-selected_settings_img = pygame.image.load('assets/menu/settings2.png')
-
 quit_img = pygame.image.load('assets/menu/quit.png')
 selected_quit_img = pygame.image.load('assets/menu/quit2.png')
 
@@ -36,8 +33,7 @@ MENU_IMAGES = {
     'start_img': start_img, 'selected_start_img': selected_start_img,
     'controls_img': controls_img,
     'selected_controls_img': selected_controls_img, 'cheat_img': cheat_img,
-    'selected_cheat_img': selected_cheat_img, 'settings_img': settings_img,
-    'selected_settings_img': selected_settings_img, 'quit_img': quit_img,
+    'selected_cheat_img': selected_cheat_img, 'quit_img': quit_img,
     'selected_quit_img': selected_quit_img, 'scoreboard_img': scoreboard_img,
     'border_img': border_img, 'pause_img': pause_img, 'resume_img': resume_img,
     'selected_resume_img': selected_resume_img, 'menu_img': menu_img,
@@ -93,6 +89,9 @@ scared = pygame.image.load("assets/game/ghost_scared.png")
 
 heart = pygame.image.load('assets/game/heart.png')
 
+bg = pygame.image.load('assets/game/background.png')
+
+
 GAME_IMAGES = {
     "0": g_0, "1": g_1, "2": g_2, "3": g_3, "4": g_4, "5": g_5,
     "6": g_6, "7": g_7, "8": g_8, "9": g_9, "10": g_10, "11": g_11,
@@ -106,35 +105,5 @@ GAME_IMAGES = {
     'pinky_right': pinky_right, 'pinky_down': pinky_down,
     'blinky_up': blinky_up, 'blinky_left': blinky_left,
     'blinky_right': blinky_right, 'blinky_down': blinky_down,
-    'heart': heart, "blur": blur, "gate": gate, "scared": scared
-}
-
-bg1 = pygame.image.load('assets/background/background1.png')
-bg2 = pygame.image.load('assets/background/background2.png')
-bg3 = pygame.image.load('assets/background/background3.png')
-bg4 = pygame.image.load('assets/background/background4.png')
-bg5 = pygame.image.load('assets/background/background5.png')
-bg6 = pygame.image.load('assets/background/background6.png')
-bg7 = pygame.image.load('assets/background/background7.png')
-bg8 = pygame.image.load('assets/background/background8.png')
-bg9 = pygame.image.load('assets/background/background9.png')
-bg10 = pygame.image.load('assets/background/background10.png')
-bg11 = pygame.image.load('assets/background/background11.png')
-bg12 = pygame.image.load('assets/background/background12.png')
-bg13 = pygame.image.load('assets/background/background13.png')
-bg14 = pygame.image.load('assets/background/background14.png')
-bg15 = pygame.image.load('assets/background/background15.png')
-bg16 = pygame.image.load('assets/background/background16.png')
-bg17 = pygame.image.load('assets/background/background17.png')
-bg18 = pygame.image.load('assets/background/background18.png')
-bg19 = pygame.image.load('assets/background/background19.png')
-bg20 = pygame.image.load('assets/background/background20.png')
-bg21 = pygame.image.load('assets/background/background21.png')
-
-
-BACKGROUNDS = {
-    '1': bg1, '2': bg2, '3': bg3, '4': bg4, '5': bg5, '6': bg6,
-    '7': bg7, '8': bg8, '9': bg9, '10': bg10, '11': bg11, '12': bg12,
-    '13': bg13, '14': bg14, '15': bg15, '16': bg16, '17': bg17,
-    '18': bg18, '19': bg19, '20': bg20, '21': bg21
+    'heart': heart, "blur": blur, "gate": gate, "scared": scared, 'bg': bg
 }
