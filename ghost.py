@@ -3,6 +3,7 @@ from mazegenerator import MazeGenerator
 from assets import GAME_IMAGES
 from enum import Enum
 from random import randint
+from typing import Any
 
 MOVE_GHOST = pygame.USEREVENT + 1
 
@@ -115,7 +116,7 @@ class Ghost:
 
     # Checks whether a collision happened between a ghost & pacman or not
     def check_collision(self, pacman_point: tuple[int, int], width: int,
-                        height: int) -> bool:
+                        height: int) -> Any:
 
         point_1 = Ghost.get_indices(self.position, width, height)
         point_2 = Ghost.get_indices(pacman_point, width, height)
@@ -123,7 +124,8 @@ class Ghost:
         return point_1 == point_2
 
     @staticmethod
-    def get_indices(point: tuple[int, int], width: int, height: int):
+    def get_indices(point: tuple[int, int], width: int,
+                    height: int) -> tuple[int, int]:
 
         row = (point[1] - height) // 48
         column = (point[0] - width) // 48

@@ -1,4 +1,5 @@
-from pydantic import BaseModel, Field,  model_validator, ValidationError, ConfigDict
+from pydantic import (BaseModel, Field,  model_validator,
+                      ValidationError, ConfigDict)
 import pygame
 from assets import MENU_IMAGES, GAME_IMAGES
 from game import get_score
@@ -20,7 +21,7 @@ class Name(BaseModel):
         return self
 
 
-def save_score(player: Name):
+def save_score(player: Name) -> None:
     with open("highscores.json", "r+") as file:
         data = json.load(file)
         file.seek(0)
@@ -28,7 +29,9 @@ def save_score(player: Name):
         json.dump(data, file, indent=4)
         file.truncate()
 
-def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
+
+def input_name(window: pygame.Surface, points: dict[str, int],
+               win_loss: str) -> bool:
 
     valid = True
     clock = pygame.time.Clock()
@@ -36,21 +39,22 @@ def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
 
     try:
         player.player_name = player.player_name[:-1]
-    except:
+    except Exception:
         error_msg = "String can't be empty"
 
-    points = (points['width'] // 2 - 550, points['height'] // 2 - 200)
+    point = (points['width'] // 2 - 550, points['height'] // 2 - 200)
     font = pygame.font.Font(GAME_IMAGES['font'], 80)
     text_font = pygame.font.Font(GAME_IMAGES['font'], 42)
     error_font = pygame.font.Font(GAME_IMAGES['font'], 15)
-    name_input = text_font.render(f"""   You {win_loss}\nEnter Your Name""", True, (183, 215, 194))
+    name_input = text_font.render(f"""   You {win_loss}\nEnter Your Name""",
+                                  True, (183, 215, 194))
     pygame.key.start_text_input()
     running = True
     while running:
- 
+
         window.blit(GAME_IMAGES["blur"])
-        window.blit(MENU_IMAGES["input_img"], points)
-        window.blit(name_input, (points[0] + 250, points[1] - 100))
+        window.blit(MENU_IMAGES["input_img"], point)
+        window.blit(name_input, (point[0] + 250, point[1] - 100))
 
         for event in pygame.event.get():
 
@@ -63,7 +67,8 @@ def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
                     player.player_name = player.player_name + event.text
                     error_msg = ''
                 except ValidationError as error:
-                    error_msg = error.errors()[0]["msg"].replace("Value error, ", "")
+                    error_msg = (error.errors()[0]["msg"]
+                                 .replace("Value error, ", ""))
                     valid = False
                 else:
                     valid = True
@@ -76,12 +81,12 @@ def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
                         error_msg = ''
 
                     except ValidationError as error:
-                        error_msg = error.errors()[0]["msg"].replace("Value error, ", "")
+                        error_msg = (error.errors()[0]["msg"]
+                                     .replace("Value error, ", ""))
                         valid = False
                     else:
                         error_msg = ''
                         valid = True
-
 
                 elif event.key == pygame.K_RETURN:
                     if valid:
@@ -94,12 +99,12 @@ def input_name(window: pygame.Surface, points: dict[str, int], win_loss):
             error_text = error_font.render(error_msg, True, (255, 14, 14))
 
         name_text = font.render(player.player_name, True, (242, 221, 176))
-        window.blit(name_text, (points[0] + 350 - len(player.player_name * 20),
-                                points[1] + 120))
+        window.blit(name_text, (point[0] + 350 - len(player.player_name * 20),
+                                point[1] + 120))
         if error_msg:
-            window.blit(error_text, (points[0] + 250, points[1] + 220))
+            window.blit(error_text, (point[0] + 250, point[1] + 220))
         pygame.display.update()
-    
+
         clock.tick(60)
 
     return True

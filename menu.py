@@ -3,12 +3,12 @@ from assets import MENU_IMAGES
 from commentjson import load, JSONLibraryException
 from time import time
 from typing import Any
-from game import count_time
+from game import count_time, get_score
 
 
 def create_menu(window: pygame.Surface, state: str,
                 selected_idx: int, points: dict[str, int]) -> (
-                    tuple[bool, str, int, float, Any]):
+                    tuple[bool, str, int, float, Any, bool]):
 
     start_time = 0.0
     running = True
@@ -154,7 +154,10 @@ def pause_game(window: pygame.Surface, running: bool, idx: int,
                     state = 'game'
                     paused_time = count_time(start_time, time())
                 elif idx == 1:
-                    state = 'main'
+                    if get_score():
+                        state = 'input'
+                    else:
+                        state = "main"
 
         elif event.type == pygame.QUIT:
             running = False

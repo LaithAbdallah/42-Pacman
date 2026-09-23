@@ -9,7 +9,7 @@ from ghost import Ghost, GhostType
 from name_parser import input_name
 
 
-def run_game(keys: dict[str, int], state) -> None:
+def run_game(keys: dict[str, int], state: str) -> None:
 
     pygame.init()
     window = pygame.display.set_mode((1920, 1080), pygame.RESIZABLE)
@@ -18,7 +18,7 @@ def run_game(keys: dict[str, int], state) -> None:
     running = True
     state = "main"
     idx = 0
-    speed = 3
+    speed = 2
     maze, maze_obj = create_maze(42)
     start_time = 0.0
     total_paused_time = 0
@@ -40,6 +40,7 @@ def run_game(keys: dict[str, int], state) -> None:
                                                           running, idx, points,
                                                           pause_start)
             total_paused_time += paused_time
+            win_loss = "Loss"
         elif state == "collision" or state == "next level":
             death_time = pygame.time.get_ticks()
 
@@ -99,7 +100,8 @@ def run_game(keys: dict[str, int], state) -> None:
                 if pygame.time.get_ticks() - game_over_time > 2000:
                     game_end = False
 
-            running, state, idx, start_time, points, cheat = create_menu(window, state, idx, points)
+            running, state, idx, start_time, points, \
+                cheat = create_menu(window, state, idx, points)
 
             # Put them here so points is initialized
             Ghost.maze_points = points
@@ -118,20 +120,20 @@ def run_game(keys: dict[str, int], state) -> None:
             converted = False
         if state == "game":
             window.blit(BACKGROUNDS['21'], (0, 0))
-            x, y, running, state, pause_start, \
-                direction, converted = movement(window, maze, x, y, pacgums,
-                                                keys, start_time, points,
-                                                total_paused_time, converted,
-                                                score, level, ghosts, cheat)
+            x, y, running, state, pause_start, direction, \
+                converted = movement(window, maze, x, y, pacgums,
+                                     keys, start_time, points,
+                                     total_paused_time, converted,
+                                     score, level, ghosts, cheat)
 
             if direction is not None:
                 x, y = move(x, y, speed)
 
     if state == 'input':
 
-        if (input_name(window, points, win_loss)):
-            state = "main"
-            run_game(keys, state)
+        input_name(window, points, win_loss)
+        state = "main"
+        run_game(keys, state)
 
     pygame.quit()
 

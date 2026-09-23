@@ -1,7 +1,7 @@
 import pygame
 from mazegenerator import MazeGenerator
 from assets import GAME_IMAGES
-from typing import Any, Optional
+from typing import Any
 from time import time
 from ghost import Ghost, GhostType, MOVE_GHOST
 from random import randint
@@ -14,8 +14,9 @@ direction = None
 super_start_time = 0.0
 invincible = False
 
+
 def get_coordinates(indx: tuple[int, int],
-                    points: tuple[str, int]) -> tuple[int, int]:
+                    points: dict[str, int]) -> tuple[int, int]:
 
     column, row = indx
 
@@ -27,13 +28,15 @@ def get_coordinates(indx: tuple[int, int],
     return (x, y)
 
 
-def cheat_mode(window: pygame.Surface, points: tuple[int, int]):
+def cheat_mode(window: pygame.Surface,
+               points: dict[str, int]) -> dict[tuple[int, int],
+                                               tuple[int, int]]:
 
     gate_points = {(0, 6): get_coordinates((27, 6), points),
-                  (27, 6): get_coordinates((0, 6), points),
-                  (13, 0): get_coordinates((13, 13), points),
-                  (13, 13): get_coordinates((13, 0), points)
-                  }
+                   (27, 6): get_coordinates((0, 6), points),
+                   (13, 0): get_coordinates((13, 13), points),
+                   (13, 13): get_coordinates((13, 0), points)
+                   }
     window.blit(GAME_IMAGES["gate"], (get_coordinates((0, 6), points)))
     window.blit(GAME_IMAGES["gate"], (get_coordinates((27, 6), points)))
     window.blit(GAME_IMAGES["gate"], (get_coordinates((13, 13), points)))
@@ -177,7 +180,6 @@ def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
 
 def move(x: int, y: int, speed: int) -> tuple[int, int]:
 
-    global direction
     if direction == 0:
         y -= speed
     elif direction == 1:
@@ -190,7 +192,7 @@ def move(x: int, y: int, speed: int) -> tuple[int, int]:
 
 
 def auto_move(postion: int, idx: int,
-              available: list[list[int]]) -> Optional[None | int]:
+              available: list[list[int]]) -> None | int:
     if postion == 0:
         if available[idx][0]:
             postion = 0
@@ -229,7 +231,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
              points: dict[str, int], paused_time: int,
              converted: bool, game_score: int,
              level: int, ghosts: list[Ghost], cheat: bool) -> (
-        tuple[int, int, bool, str, float]):
+        tuple[int, int, bool, str, float, int | None, bool]):
 
     global idx
     global direction
@@ -249,7 +251,8 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         if x % 48 == 0 and y % 48 == 0:
             pacgums = consume_pacgum(config, pacgums, x, y)
 
-        if pygame.time.get_ticks() - super_start_time > 7000 or not super_start_time:
+        if (pygame.time.get_ticks() - super_start_time > 7000
+                or not super_start_time):
             is_super = False
         else:
             is_super = True
@@ -285,14 +288,17 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
         if cheat:
             text = 'ON' if invincible else 'OFF'
-            invincibility_text = font.render(f'-K to toggle invincibility  invincibility: {text}', True, (135, 165, 185))
-            skip_level_text = font.render('-N to skip level', True, (135, 165, 185))
-            add_heart_text = font.render('-H to add a heart', True, (135, 165, 185))
+            invincibility_text = (
+                font.render(f'-K to toggle invincibility invincibility:{text}',
+                            True, (135, 165, 185)))
+            skip_level_text = font.render('-N to skip level',
+                                          True, (135, 165, 185))
+            add_heart_text = font.render('-H to add a heart',
+                                         True, (135, 165, 185))
 
             window.blit(invincibility_text, (288, 880))
             window.blit(skip_level_text, (288, 920))
             window.blit(add_heart_text, (700, 920))
-
 
         if not converted:
 
@@ -319,7 +325,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height) // 48
+            row = (y - height + 48) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
@@ -348,10 +354,38 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                         state = "pause"
                         pause_start_time = time()
 
+                    # if event.key in (pygame.K_w, pygame.K_UP):
+                    #     if y > height:
+                    #         if y % 48 == 0:
+                    #             if available[idx][0]:
+                    #                 direction = 0
+                    #                 pacman_idx = 0
+
+                    # if event.key in (pygame.K_a, pygame.K_LEFT):
+                    #     if x > width:
+                    #         if x % 48 == 0:
+                    #             if available[idx][3]:
+                    #                 direction = 3
+                    #                 pacman_idx = 2
+
+                    # if event.key in (pygame.K_s, pygame.K_DOWN):
+                    #     if y < points["height"] - height - 48:
+                    #         if y % 48 == 0:
+                    #             if available[idx][2]:
+                    #                 direction = 2
+                    #                 pacman_idx = 1
+
+                    # if event.key in (pygame.K_d, pygame.K_RIGHT):
+                    #     if x < points["width"] - width - 48:
+                    #         if x % 48 == 0:
+                    #             if available[idx][1]:
+                    #                 direction = 1
+                    #                 pacman_idx = 3
+
                     if cheat:
 
                         if event.key == pygame.K_k:
-                            invincible = not invincible 
+                            invincible = not invincible
                         elif event.key == pygame.K_n:
                             state = "next level"
                         elif event.key == pygame.K_h:
@@ -382,21 +416,21 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                             direction = 0
                             pacman_idx = 0
 
-            elif keys[pygame.K_a] or keys[pygame.K_LEFT]:
+            if keys[pygame.K_a] or keys[pygame.K_LEFT]:
                 if x > width:
                     if x % 48 == 0:
                         if available[idx][3]:
                             direction = 3
                             pacman_idx = 2
 
-            elif keys[pygame.K_s] or keys[pygame.K_DOWN]:
+            if keys[pygame.K_s] or keys[pygame.K_DOWN]:
                 if y < points["height"] - height - 48:
                     if y % 48 == 0:
                         if available[idx][2]:
                             direction = 2
                             pacman_idx = 1
 
-            elif keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+            if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
                 if x < points["width"] - width - 48:
                     if x % 48 == 0:
                         if available[idx][1]:
