@@ -28,7 +28,7 @@ selected_menu_img = pygame.image.load('assets/menu/menu2.png')
 
 input_img = pygame.image.load('assets/menu/input.png')
 
-MENU_IMAGES = {
+MENU_IMAGES: dict[str, pygame.Surface] = {
     'background': background, 'controls_window': controls_window,
     'start_img': start_img, 'selected_start_img': selected_start_img,
     'controls_img': controls_img,
@@ -61,7 +61,7 @@ pacman_down = pygame.image.load("assets/game/camel_down.png")
 pacman_left = pygame.image.load("assets/game/camel_left.png")
 pacman_right = pygame.image.load("assets/game/camel_right.png")
 coin = pygame.image.load('assets/game/coin.png')
-font = 'assets/game/PressStart2P-Regular.ttf'
+FONT = 'assets/game/PressStart2P-Regular.ttf'
 super = pygame.image.load('assets/game/fig.png')
 
 inky_right = pygame.image.load('assets/game/inky_right.png')
@@ -89,21 +89,22 @@ scared = pygame.image.load("assets/game/ghost_scared.png")
 
 heart = pygame.image.load('assets/game/heart.png')
 
-bg = pygame.image.load('assets/game/background.png')
+background = pygame.image.load('assets/game/background.png')
 
 
-GAME_IMAGES = {
+GAME_IMAGES: dict[str, pygame.Surface] = {
     "0": g_0, "1": g_1, "2": g_2, "3": g_3, "4": g_4, "5": g_5,
     "6": g_6, "7": g_7, "8": g_8, "9": g_9, "10": g_10, "11": g_11,
     "12": g_12, "13": g_13, "14": g_14, "15": g_15,
     "pacman_up": pacman_up, "pacman_down": pacman_down,
     "pacman_left": pacman_left, "pacman_right": pacman_right,
-    "coin": coin, 'font': font, 'super': super, 'inky_up': inky_up,
+    "coin": coin, 'super': super, 'inky_up': inky_up,
     'inky_left': inky_left, 'inky_right': inky_right, 'inky_down': inky_down,
     'clyde_up': clyde_up, 'clyde_left': clyde_left, 'clyde_right': clyde_right,
     'clyde_down': clyde_down, 'pinky_up': pinky_up, 'pinky_left': pinky_left,
     'pinky_right': pinky_right, 'pinky_down': pinky_down,
     'blinky_up': blinky_up, 'blinky_left': blinky_left,
     'blinky_right': blinky_right, 'blinky_down': blinky_down,
-    'heart': heart, "blur": blur, "gate": gate, "scared": scared, 'bg': bg
+    'heart': heart, "blur": blur, "gate": gate, "scared": scared,
+    'bg': background
 }

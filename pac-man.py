@@ -126,7 +126,7 @@ def run_game(keys: dict[str, int], state: str) -> None:
                                      total_paused_time, converted,
                                      score, level, ghosts, cheat)
 
-            if direction is not None:
+            if direction != -1:
                 x, y = move(x, y, speed)
 
     if state == 'input':

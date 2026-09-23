@@ -1,7 +1,7 @@
 from pydantic import (BaseModel, Field,  model_validator,
                       ValidationError, ConfigDict)
 import pygame
-from assets import MENU_IMAGES, GAME_IMAGES
+from assets import MENU_IMAGES, GAME_IMAGES, FONT
 from game import get_score
 import json
 
@@ -43,9 +43,9 @@ def input_name(window: pygame.Surface, points: dict[str, int],
         error_msg = "String can't be empty"
 
     point = (points['width'] // 2 - 550, points['height'] // 2 - 200)
-    font = pygame.font.Font(GAME_IMAGES['font'], 80)
-    text_font = pygame.font.Font(GAME_IMAGES['font'], 42)
-    error_font = pygame.font.Font(GAME_IMAGES['font'], 15)
+    font = pygame.font.Font(FONT, 80)
+    text_font = pygame.font.Font(FONT, 42)
+    error_font = pygame.font.Font(FONT, 15)
     name_input = text_font.render(f"""   You {win_loss}\nEnter Your Name""",
                                   True, (183, 215, 194))
     pygame.key.start_text_input()

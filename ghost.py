@@ -38,6 +38,19 @@ class Ghost:
         if not dead:
             self.death_time = 0.0
 
+    def reset(self, type: GhostType, dead: bool) -> None:
+
+        self.position = self.type.value
+        self.path = ''
+        self.path_index = 0
+        self.path_time = 0.0
+        self.step_count = 0
+        self.is_dead = False
+        self.direction = "down"
+        self.convert_position()
+        if not dead:
+            self.death_time = 0.0
+
     # Converts ghost's position (column, row) -> (x, y)
     def convert_position(self) -> None:
 
@@ -178,5 +191,5 @@ class Ghost:
     def eat_ghost(self) -> None:
 
         self.death_time = pygame.time.get_ticks()
-        self.__init__(self.type, True)
+        self.reset(self.type, True)
         self.is_dead = True

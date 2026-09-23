@@ -1,6 +1,6 @@
 import pygame
 from mazegenerator import MazeGenerator
-from assets import GAME_IMAGES
+from assets import GAME_IMAGES, FONT
 from typing import Any
 from time import time
 from ghost import Ghost, GhostType, MOVE_GHOST
@@ -10,7 +10,7 @@ from random import randint
 pacman_idx = 3
 score = 0
 idx = 0
-direction = None
+direction = -1
 super_start_time = 0.0
 invincible = False
 
@@ -99,7 +99,7 @@ def display_maze(window: pygame.Surface, maze: list[list[int]],
 def draw_pacgums(maze: list[list[int]],
                  points: dict[str, int]) -> dict[Any, Any]:
 
-    pacgums = dict()
+    pacgums: dict[Any, Any] = dict()
     super_pacgums = get_objects(maze, points)[0]
     ghosts = get_objects(maze, points)[1]
 
@@ -124,7 +124,6 @@ def draw_pacgums(maze: list[list[int]],
             x += 48
 
     pacgums['total_pacgums'] = total_pacgums + 4
-    # pacgums['total_pacgums'] -= 350
     pacgums['super'] = super_pacgums
     pacgums['ghosts'] = ghosts
     return pacgums
@@ -191,34 +190,34 @@ def move(x: int, y: int, speed: int) -> tuple[int, int]:
     return x, y
 
 
-def auto_move(postion: int, idx: int,
-              available: list[list[int]]) -> None | int:
-    if postion == 0:
+def auto_move(position: int, idx: int,
+              available: list[list[int]]) -> int:
+    if position == 0:
         if available[idx][0]:
-            postion = 0
+            position = 0
         else:
-            postion = None
+            position = -1
 
-    elif postion == 1:
+    elif position == 1:
         if available[idx][1]:
-            postion = 1
+            position = 1
         else:
-            postion = None
+            position = -1
 
-    elif postion == 2:
+    elif position == 2:
 
         if available[idx][2]:
-            postion = 2
+            position = 2
         else:
-            postion = None
+            position = -1
 
-    elif postion == 3:
+    elif position == 3:
         if available[idx][3]:
-            postion = 3
+            position = 3
         else:
-            postion = None
+            position = -1
 
-    return postion
+    return position
 
 
 def get_score() -> int:
@@ -263,9 +262,12 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                 ghost_img = ghost.name
                 if is_super:
                     ghost_img = "scared"
-                window.blit(GAME_IMAGES[f'{ghost_img}_down'], ghost.position)
+                    window.blit(GAME_IMAGES[f'{ghost_img}'], ghost.position)
+                else:
+                    window.blit(GAME_IMAGES[f'{ghost_img}_down'],
+                                ghost.position)
 
-        font = pygame.font.Font(GAME_IMAGES['font'], 28)
+        font = pygame.font.Font(FONT, 28)
         score_text = font.render(f'Score:{score}', True, (242, 221, 176))
         window.blit(score_text, (width, height - 52))
 
@@ -284,7 +286,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                                 (38, 26, 18))
         window.blit(time_text, (905, 32))
 
-        font = pygame.font.Font(GAME_IMAGES['font'], 20)
+        font = pygame.font.Font(FONT, 20)
         lives_left = font.render(f'x{config['lives']}', True, (242, 221, 176))
         window.blit(GAME_IMAGES['heart'], (width + 1240, height - 70))
         window.blit(lives_left, (width + 1290, height - 52))
@@ -308,7 +310,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
             types = [GhostType.INKY, GhostType.CLYDE, GhostType.BLINKY,
                      GhostType.PINKY]
             for index in range(len(ghosts)):
-                ghosts[index].__init__(types[index], False)  # Reset attributes
+                ghosts[index].reset(types[index], False)  # Reset attributes
 
             converted = True
 
@@ -359,34 +361,6 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                     if event.key in (pygame.K_p, pygame.K_ESCAPE):
                         state = "pause"
                         pause_start_time = time()
-
-                    # if event.key in (pygame.K_w, pygame.K_UP):
-                    #     if y > height:
-                    #         if y % 48 == 0:
-                    #             if available[idx][0]:
-                    #                 direction = 0
-                    #                 pacman_idx = 0
-
-                    # if event.key in (pygame.K_a, pygame.K_LEFT):
-                    #     if x > width:
-                    #         if x % 48 == 0:
-                    #             if available[idx][3]:
-                    #                 direction = 3
-                    #                 pacman_idx = 2
-
-                    # if event.key in (pygame.K_s, pygame.K_DOWN):
-                    #     if y < points["height"] - height - 48:
-                    #         if y % 48 == 0:
-                    #             if available[idx][2]:
-                    #                 direction = 2
-                    #                 pacman_idx = 1
-
-                    # if event.key in (pygame.K_d, pygame.K_RIGHT):
-                    #     if x < points["width"] - width - 48:
-                    #         if x % 48 == 0:
-                    #             if available[idx][1]:
-                    #                 direction = 1
-                    #                 pacman_idx = 3
 
                     if cheat:
 
@@ -443,7 +417,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                             direction = 1
                             pacman_idx = 3
 
-        font = pygame.font.Font(GAME_IMAGES['font'], 50)
+        font = pygame.font.Font(FONT, 50)
         ready_text = font.render(f"   {config["lives"] - 1} lives\
                                  \n\n Be careful !", True, (242, 221, 176))
 
