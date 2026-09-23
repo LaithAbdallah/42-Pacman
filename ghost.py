@@ -33,7 +33,7 @@ class Ghost:
         self.step_count: int = 0
         self.death_time: float
         self.is_dead: bool = False
-
+        self.direction: str = "down"
         self.convert_position()
         if not dead:
             self.death_time = 0.0
@@ -51,7 +51,7 @@ class Ghost:
         self.position = (x, y)
 
     def walk_a_step(self, window: pygame.Surface,
-                    step: str) -> tuple[int, int]:
+                    step: str, is_super: bool) -> tuple[int, int]:
 
         speed = type(self).ghost_speed
         directions = {
@@ -67,8 +67,11 @@ class Ghost:
             y += speed
         elif step == 'W':
             x -= speed
-
-        window.blit(GAME_IMAGES[f'{self.name}_{directions[step]}'], (x, y))
+        self.direction = directions[step]
+        ghost_img = f"{self.name}_{self.direction}"
+        if is_super:
+            ghost_img = "scared"
+        window.blit(GAME_IMAGES[f'{ghost_img}'], (x, y))
         return (x, y)
 
     def set_path(self, point: tuple[int, int],
@@ -159,13 +162,13 @@ class Ghost:
                 self.set_path(point, is_super, width, height)
                 self.path_time = pygame.time.get_ticks()
 
-    def follow_path(self, window: pygame.Surface) -> None:
+    def follow_path(self, window: pygame.Surface, is_super: bool) -> None:
 
         if not self.death_time:
             if self.path_index < len(self.path):
 
                 step = self.path[self.path_index]
-                self.position = self.walk_a_step(window, step)
+                self.position = self.walk_a_step(window, step, is_super)
                 self.step_count += 1
 
                 if self.step_count == 6:

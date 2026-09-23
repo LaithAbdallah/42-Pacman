@@ -260,7 +260,10 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         for ghost in ghosts:
 
             if ghost.can_respawn(5000):
-                window.blit(GAME_IMAGES[f'{ghost.name}_down'], ghost.position)
+                ghost_img = ghost.name
+                if is_super:
+                    ghost_img = "scared"
+                window.blit(GAME_IMAGES[f'{ghost_img}_down'], ghost.position)
 
         font = pygame.font.Font(GAME_IMAGES['font'], 28)
         score_text = font.render(f'Score:{score}', True, (242, 221, 176))
@@ -315,17 +318,20 @@ def movement(window: pygame.Surface, maze: list[list[int]],
         if cheat:
             gate_points = cheat_mode(window, points)
 
-        ghost_names = ['inky', 'clyde', 'blinky', 'pinky']
         for i in range(len(ghosts)):
 
             if not ghosts[i].death_time:
-                window.blit(GAME_IMAGES[f'{ghost_names[i]}_down'],
+                if is_super:
+                    ghost_img = "scared"
+                else:
+                    ghost_img = f"{ghosts[i].name}_{ghosts[i].direction}"
+                window.blit(GAME_IMAGES[f'{ghost_img}'],
                             ghosts[i].position)
 
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height + 48) // 48
+            row = (y - height) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
@@ -399,7 +405,7 @@ def movement(window: pygame.Surface, maze: list[list[int]],
                 if event.type == MOVE_GHOST:
 
                     for ghost in ghosts:
-                        ghost.follow_path(window)
+                        ghost.follow_path(window, is_super)
 
             if not pacgums['total_pacgums']:
                 state = "next level"
