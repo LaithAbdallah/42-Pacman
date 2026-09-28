@@ -47,6 +47,7 @@ def run_game(keys: dict[str, int], state: str) -> None:
     Ghost.ghost_speed = 8
     ghosts = []
     cheat = False
+    win_loss = 'Lost'
 
     while running:
         score = get_score()
@@ -55,7 +56,6 @@ def run_game(keys: dict[str, int], state: str) -> None:
                                                           running, idx, points,
                                                           pause_start)
             total_paused_time += paused_time
-            win_loss = "Lost"
         elif state == "collision" or state == "next level":
             death_time = pygame.time.get_ticks()
 
@@ -68,13 +68,15 @@ def run_game(keys: dict[str, int], state: str) -> None:
                 keys["lives"] = lives
                 converted = False
                 game_end = True
-                win_loss = "Lost"
 
             while converted:
 
                 if pygame.time.get_ticks() - death_time > 2000:
 
-                    state = "next level"
+                    if state == 'collision':
+                        state = 'game'
+                    else:
+                        state == 'next level'
                     converted = False
 
         if state == "next level":
