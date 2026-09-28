@@ -3,15 +3,34 @@ from pydantic import (BaseModel, Field,  model_validator,
 import pygame
 from assets import MENU_IMAGES, GAME_IMAGES, FONT
 from game import get_score
-import json
+from commentjson import load, dump, JSONLibraryException
 
 
 class Name(BaseModel):
+    """Pydantic model that validates a player's name for the highscores.
+
+    Validation runs on every assignment, so the name is re-checked each
+    time it is modified.
+
+    Attributes:
+        player_name: The player's name, at most 10 characters. Only
+            letters, digits and spaces are allowed, and it can't be empty.
+    """
+
     model_config = ConfigDict(validate_assignment=True)
     player_name: str = Field(max_length=10)
 
     @model_validator(mode='after')
     def validate_name(self) -> 'Name':
+        """Check that the name has only allowed characters and isn't empty.
+
+        Returns:
+            The validated model instance.
+
+        Raises:
+            ValueError: If the name contains a character that is not
+                alphanumeric or a space, or if the name is empty.
+        """
 
         for char in self.player_name:
             if not char.isspace() and not char.isalnum():
@@ -22,16 +41,53 @@ class Name(BaseModel):
 
 
 def save_score(player: Name) -> None:
-    with open("highscores.json", "r+") as file:
-        data = json.load(file)
-        file.seek(0)
-        data[f"{player.player_name.strip()}"] = get_score()
-        json.dump(data, file, indent=4)
-        file.truncate()
+    """Save the player's score to highscores.json.
+
+    Loads the existing scores, sets the entry for the player's name
+    (stripped of surrounding spaces) to the current score from
+    `get_score`, and writes the file back. An existing entry with the
+    same name is overwritten. If the file is missing or contains
+    invalid JSON, a message is printed and nothing is saved.
+
+    Args:
+        player: The validated player whose name is used as the key.
+    """
+
+    try:
+
+        with open('highscores.json', 'r') as file:
+            data = load(file)
+
+        data[player.player_name.strip()] = get_score()
+        with open('highscores.json', 'w') as file:
+            dump(data, file, indent=4)
+
+    except FileNotFoundError:
+        print('highscores.json file doesn\'t exist. Make sure to have one.')
+    except JSONLibraryException:
+        print('Wrong JSON format in highscores.json. Make sure to fix it.')
 
 
 def input_name(window: pygame.Surface, points: dict[str, int],
                win_loss: str) -> bool:
+    """Show the name entry screen and save the score once a name is confirmed.
+
+    Runs a loop that reads typed text and backspace, validates the name
+    live, and shows the error message under the input box if it is
+    invalid. Pressing Enter saves the score, but only if the current
+    name is valid.
+
+    Args:
+        window: The pygame surface to draw on.
+        points: Window dimensions, with "width" and "height" keys, used
+            to position the input box.
+        win_loss: Text shown in the prompt after "You", e.g. "won" or
+            "lost".
+
+    Returns:
+        True when the screen is closed, whether by saving the score or
+        by closing the window.
+    """
 
     valid = False
     clock = pygame.time.Clock()

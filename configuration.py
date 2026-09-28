@@ -2,6 +2,17 @@ from commentjson import load, JSONLibraryException
 
 
 class Configuration:
+    """Holds the game settings shared across the project.
+
+    Settings live in a class-level dict, so they are read directly from
+    the class without creating an instance. Call `load_config` once at
+    startup to override the defaults from `config.json`.
+
+    Attributes:
+        specs: Mapping of setting names to integer values. Defaults are
+            lives, points_per_pacgum, points_per_super_pacgum,
+            points_per_ghost, seed and level_max_time (in seconds).
+    """
 
     specs: dict[str, int] = {
         "lives": 3,
@@ -14,6 +25,13 @@ class Configuration:
 
     @classmethod
     def load_config(cls) -> None:
+        """Load settings from config.json into `specs`.
+
+        Reads config.json from the current working directory. Keys are
+        lowercased, and only integer values are applied; anything else
+        is ignored. If the file is missing or contains invalid JSON, a
+        message is printed and the default values are used.
+        """
 
         data = dict()
         try:

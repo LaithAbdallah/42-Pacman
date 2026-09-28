@@ -14,7 +14,7 @@ install: venv
 run: install
 	@$(PYTHON) pac-man.py config.json
 
-debug:
+debug: install
 	@$(PYTHON) -m pdb pac-man.py config.json
 
 clean:
@@ -23,8 +23,12 @@ clean:
 	@rm -rf .mypy_cache
 	@rm -rf ./venv
 
-lint:
+lint: install
 	@$(PYTHON) -m flake8 . --exclude=venv
 	@$(PYTHON) -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-.PHONY: venv install run debug clean lint
+lint-strict: install
+	@$(PYTHON) -m flake8 . --exclude=venv
+	@$(PYTHON) -m mypy . --strict
+
+.PHONY: venv install run debug clean lint lint-strict

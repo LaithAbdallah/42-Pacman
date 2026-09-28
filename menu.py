@@ -9,6 +9,27 @@ from game import count_time, get_score
 def create_menu(window: pygame.Surface, state: str,
                 selected_idx: int, points: dict[str, int]) -> (
                     tuple[bool, str, int, float, Any, bool]):
+    """Handle input and draw one frame of the main menu.
+
+    Processes window events (quit, resize, key presses), moves the
+    selection with Tab/Up/Down/W/S, and activates it with Space/Enter.
+    The options are Start, Controls, Cheat (starts the game in cheat
+    mode) and Quit. Draws the menu, the highscores and, when in the
+    controls state, the controls window. Meant to be called once per frame.
+
+    Args:
+        window: The pygame surface to draw on.
+        state: Current screen state, e.g. "main", "controls" or "game".
+        selected_idx: Index of the highlighted option (0 to 3).
+        points: Window dimensions, with "width" and "height" keys.
+
+    Returns:
+        A tuple of (running, state, selected_idx, start_time, points,
+        cheat). `running` is False when the player quits. `start_time`
+        is the time the game was started, or 0.0 if it wasn't. `points`
+        holds the new dimensions if the window was resized, rounded down
+        to multiples of 48. `cheat` is True if cheat mode was chosen.
+    """
 
     start_time = 0.0
     running = True
@@ -87,6 +108,17 @@ def create_menu(window: pygame.Surface, state: str,
 
 
 def display_highscores(window: pygame.Surface) -> None:
+    """Draw the top 10 highscores on the scoreboard.
+
+    Reads highscores.json and skips any entry whose name is longer than
+    10 characters or contains anything other than letters, digits and
+    spaces. The remaining entries are sorted from highest to lowest
+    score. If the file is missing or contains invalid JSON, a message is
+    printed and no scores are shown.
+
+    Args:
+        window: The pygame surface to draw on.
+    """
 
     highscores = dict()
     data = dict()
@@ -133,6 +165,29 @@ def display_highscores(window: pygame.Surface) -> None:
 def pause_game(window: pygame.Surface, running: bool, idx: int,
                points: dict[str, int], start_time: float) -> \
         (tuple[str, bool, int, int]):
+    """Handle input and draw one frame of the pause menu.
+
+    Shows a Resume and a Menu option, selected with Tab/Up/Down/W/S and
+    confirmed with Space/Enter. Choosing Resume goes back to the game.
+    Choosing Menu goes to the name input screen if the player has a
+    score, otherwise to the main menu. Meant to be called once per frame.
+
+    Args:
+        window: The pygame surface to draw on.
+        running: Whether the game loop is running.
+        idx: Index of the highlighted option (0 for Resume, 1 for Menu).
+        points: Window dimensions, with "width" and "height" keys, used
+            to center the pause window.
+        start_time: Time used together with the current time to
+            calculate how long the game was paused.
+
+    Returns:
+        A tuple of (state, running, idx, paused_time). `state` is
+        "pause" while paused, "game" on resume, "input" or "main" when
+        leaving to the menu. `running` is False if the window was
+        closed. `paused_time` is the time spent paused when resuming,
+        and 0 otherwise.
+    """
 
     state = 'pause'
     center = (points['width'] // 2 - 400, points['height'] // 2 - 250)

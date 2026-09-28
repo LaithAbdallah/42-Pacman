@@ -1,9 +1,15 @@
+"""Game logic and rendering for a level of Pac-Man.
+
+Module-level variables (`score`, `direction`, `pacman_idx`, ...) hold
+the state shared by the functions below. Directions are numbered
+0 (up), 1 (right), 2 (down), 3 (left), with -1 meaning stopped.
+"""
 import pygame
 from mazegenerator import MazeGenerator
 from assets import GAME_IMAGES, FONT
 from typing import Any
 from time import time
-from ghost import Ghost, GhostType, MOVE_GHOST
+from ghost import Ghost, MOVE_GHOST
 from random import randint
 
 
@@ -15,10 +21,20 @@ super_start_time = 0.0
 invincible = False
 
 
-def get_coordinates(indx: tuple[int, int],
+def get_coordinates(idx: tuple[int, int],
                     points: dict[str, int]) -> tuple[int, int]:
+    """Convert a maze cell to its pixel position.
 
-    column, row = indx
+    Args:
+        idx: Cell as (column, row).
+        points: Window dimensions, with "width" and "height" keys.
+
+    Returns:
+        The (x, y) pixel position of the cell's top-left corner, with
+        the 28x14 maze centered in the window.
+    """
+
+    column, row = idx
 
     x = ((points['width'] - (28 * 48)) // 2) + column * 48
     y = ((points['height'] - (14 * 48)) // 2) + row * 48
@@ -28,9 +44,22 @@ def get_coordinates(indx: tuple[int, int],
     return (x, y)
 
 
-def cheat_mode(window: pygame.Surface,
-               points: dict[str, int]) -> dict[tuple[int, int],
-                                               tuple[int, int]]:
+def draw_cheat_gates(window: pygame.Surface,
+                     points: dict[str, int]) -> dict[tuple[int, int],
+                                                     tuple[int, int]]:
+    """Draw the teleport gates used in cheat mode.
+
+    Gates are placed in the middle of each edge of the maze. Entering
+    one takes Pac-Man to the opposite gate.
+
+    Args:
+        window: The pygame surface to draw on.
+        points: Window dimensions, with "width" and "height" keys.
+
+    Returns:
+        A mapping from each gate cell, as (column, row), to the pixel
+        position of the gate on the opposite side.
+    """
 
     gate_points = {(0, 6): get_coordinates((27, 6), points),
                    (27, 6): get_coordinates((0, 6), points),
@@ -46,11 +75,30 @@ def cheat_mode(window: pygame.Surface,
 
 
 def count_time(first_time: float, second_time: float) -> int:
+    """Return the whole seconds between two timestamps.
+
+    Args:
+        first_time: The earlier time, in seconds.
+        second_time: The later time, in seconds.
+
+    Returns:
+        The difference, truncated to an integer.
+    """
 
     return int(second_time - first_time)
 
 
 def create_maze(seed: int) -> tuple[list[list[int]], MazeGenerator]:
+    """Generate a 28x14 maze.
+
+    Args:
+        seed: Seed for the maze generator.
+
+    Returns:
+        A tuple of (cells, maze). `cells` holds 14 rows of 28 values,
+        each a wall value from 0 (no walls) to 15 (fully closed).
+        `maze` is the generator object, later used for ghost pathfinding.
+    """
 
     maze = MazeGenerator((28, 14), False, (0, 0), (-1, -1), seed)
     cells = maze.maze
@@ -59,6 +107,16 @@ def create_maze(seed: int) -> tuple[list[list[int]], MazeGenerator]:
 
 
 def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
+    """Convert wall values into open sides for every cell.
+
+    Args:
+        cells: Maze cells, as returned by `create_maze`.
+
+    Returns:
+        A flat list with one entry per cell, row by row (index is
+        row * 28 + column). Each entry is [up, right, down, left],
+        with 1 for an open side and 0 for a wall.
+    """
 
     available = []
     open_walls = {
@@ -78,8 +136,18 @@ def get_available_cells(cells: list[list[int]]) -> list[list[int]]:
 def display_maze(window: pygame.Surface, maze: list[list[int]],
                  coins: dict[tuple[int, int], int],
                  super_pacgums: list[tuple[int, int]],
-                 ghosts: list[tuple[int, int]],
                  points: dict[str, int]) -> None:
+    """Draw the maze tiles, pacgums and super pacgums.
+
+    Args:
+        window: The pygame surface to draw on.
+        maze: Maze cells, as returned by `create_maze`.
+        coins: Pacgum mapping, where a cell's pixel position maps to 1
+            if it still has a pacgum.
+        super_pacgums: Pixel positions of the remaining super pacgums.
+        ghosts: Unused.
+        points: Window dimensions, with "width" and "height" keys.
+    """
 
     y = ((points["height"] - (14 * 48)) // 2)
     y -= y % 48
@@ -96,12 +164,27 @@ def display_maze(window: pygame.Surface, maze: list[list[int]],
             x += 48
 
 
-def draw_pacgums(maze: list[list[int]],
-                 points: dict[str, int]) -> dict[Any, Any]:
+def generate_pacgums(maze: list[list[int]],
+                     points: dict[str, int]) -> dict[Any, Any]:
+    """Randomly place pacgums on the maze.
+
+    Each cell has a 50% chance of getting a pacgum, except fully closed
+    cells (the "42"), the super pacgum cells and the ghost spawn cells.
+
+    Args:
+        maze: Maze cells, as returned by `create_maze`.
+        points: Window dimensions, with "width" and "height" keys.
+
+    Returns:
+        A dict mapping each cell's pixel position to 1 (pacgum) or 0
+        (empty), plus these extra keys:
+            'total_pacgums': Pacgums left to eat, super ones included.
+            'super': Pixel positions of the super pacgums.
+            'ghosts': Pixel positions of the ghost spawn cells.
+    """
 
     pacgums: dict[Any, Any] = dict()
-    super_pacgums = get_objects(maze, points)[0]
-    ghosts = get_objects(maze, points)[1]
+    super_pacgums, ghosts = get_special_cells(maze, points)
 
     total_pacgums = 0
     y = ((points["height"] - (14 * 48)) // 2) - 48
@@ -129,8 +212,20 @@ def draw_pacgums(maze: list[list[int]],
     return pacgums
 
 
-def get_objects(maze: list[list[int]], points: dict[str, int]) -> (
+def get_special_cells(maze: list[list[int]], points: dict[str, int]) -> (
         tuple[list[tuple[int, int]], list[tuple[int, int]]]):
+    """Find the cells holding super pacgums and the ghost spawns.
+
+    Super pacgums are in the four corners, and the ghosts start in the
+    four cells next to them.
+
+    Args:
+        maze: Maze cells, as returned by `create_maze`.
+        points: Window dimensions, with "width" and "height" keys.
+
+    Returns:
+        A tuple of (super_pacgums, ghosts), both lists of pixel positions.
+    """
 
     super_pacgums = []
     ghosts = []
@@ -154,6 +249,21 @@ def get_objects(maze: list[list[int]], points: dict[str, int]) -> (
 
 def consume_pacgum(keys: dict[str, int], pacgums: dict[Any, Any],
                    x: int, y: int) -> dict[Any, Any]:
+    """Eat the pacgum or super pacgum at a position, if there is one.
+
+    Adds the points to `score` and decreases the pacgum count. Eating a
+    super pacgum also starts the super timer (`super_start_time`).
+
+    Args:
+        keys: Game settings, with the points per pacgum and per super
+            pacgum.
+        pacgums: Pacgum data, as returned by `generate_pacgums`.
+        x: Pac-Man's x position in pixels.
+        y: Pac-Man's y position in pixels.
+
+    Returns:
+        The same `pacgums` dict, updated in place.
+    """
 
     global score, super_start_time
 
@@ -172,12 +282,30 @@ def consume_pacgum(keys: dict[str, int], pacgums: dict[Any, Any],
 
 
 def draw_pacman(window: pygame.Surface, idx: int, x: int, y: int) -> None:
+    """Draw Pac-Man facing a direction.
+
+    Args:
+        window: The pygame surface to draw on.
+        idx: Sprite index: 0 up, 1 down, 2 left, 3 right.
+        x: Pac-Man's x position in pixels.
+        y: Pac-Man's y position in pixels.
+    """
 
     pacman = ["pacman_up", "pacman_down", "pacman_left", "pacman_right"]
     window.blit(GAME_IMAGES[pacman[idx]], (x, y))
 
 
 def move(x: int, y: int, speed: int) -> tuple[int, int]:
+    """Move a position one step in the current `direction`.
+
+    Args:
+        x: Current x position in pixels.
+        y: Current y position in pixels.
+        speed: Pixels to move.
+
+    Returns:
+        The new (x, y) position. It is unchanged if Pac-Man is stopped.
+    """
 
     if direction == 0:
         y -= speed
@@ -192,51 +320,74 @@ def move(x: int, y: int, speed: int) -> tuple[int, int]:
 
 def auto_move(position: int, idx: int,
               available: list[list[int]]) -> int:
-    if position == 0:
-        if available[idx][0]:
-            position = 0
-        else:
-            position = -1
+    """Keep Pac-Man moving, or stop him at a wall.
 
-    elif position == 1:
-        if available[idx][1]:
-            position = 1
-        else:
-            position = -1
+    Args:
+        position: Current direction (0 to 3), or -1 if stopped.
+        idx: Index of Pac-Man's cell in `available`.
+        available: Open sides of every cell, as returned by
+            `get_available_cells`.
 
-    elif position == 2:
+    Returns:
+        The same direction if that side is open, otherwise -1.
+    """
 
-        if available[idx][2]:
-            position = 2
-        else:
-            position = -1
+    if position != -1:
+        if available[idx][position]:
 
-    elif position == 3:
-        if available[idx][3]:
-            position = 3
-        else:
-            position = -1
-
-    return position
+            return position
+    return -1
 
 
 def get_score() -> int:
+    """Return the current score.
+
+    Returns:
+        The current score.
+    """
+
     return score
 
 
-def movement(window: pygame.Surface, maze: list[list[int]],
-             x: int, y: int, pacgums: dict[Any, Any],
-             config: dict[str, int], start_time: float,
-             points: dict[str, int], paused_time: int,
-             converted: bool, game_score: int,
-             level: int, ghosts: list[Ghost], cheat: bool) -> (
+def update_game(window: pygame.Surface, maze: list[list[int]],
+                x: int, y: int, pacgums: dict[Any, Any],
+                config: dict[str, int], start_time: float,
+                points: dict[str, int], paused_time: int,
+                converted: bool, game_score: int,
+                level: int, ghosts: list[Ghost], cheat: bool) -> (
         tuple[int, int, bool, str, float, int | None, bool]):
+    """Run and draw one frame of a level.
 
-    global idx
-    global direction
-    global pacman_idx
-    global score
-    global invincible
+    Handles pacgum eating, the super pacgum timer, the HUD (score,
+    level, time, lives, cheat help), Pac-Man and ghost movement,
+    keyboard input, cheat keys, ghost collisions, and the level end
+    checks. Meant to be called once per frame.
+
+    Args:
+        window: The pygame surface to draw on.
+        maze: Maze cells, as returned by `create_maze`.
+        x: Pac-Man's x position in pixels.
+        y: Pac-Man's y position in pixels.
+        pacgums: Pacgum data, as returned by `generate_pacgums`.
+        config: Game settings. `lives` is updated in place.
+        start_time: Time the level started, in seconds.
+        points: Window dimensions, with "width" and "height" keys.
+        paused_time: Seconds spent paused, added to the time left.
+        converted: Whether the ghosts were already reset for this level.
+        game_score: Score carried over from the previous frame.
+        level: Current level number.
+        ghosts: The four ghosts.
+        cheat: Whether cheat mode is on.
+
+    Returns:
+        A tuple of (x, y, running, state, pause_start_time, direction,
+        converted). `running` is False when the time runs out. `state`
+        is "game", "pause", "next level", "game over" or "collision".
+        `pause_start_time` is when the pause began, or 0.0 if not
+        paused.
+    """
+
+    global idx, direction, pacman_idx, score, invincible
 
     score = game_score
     running = True
@@ -307,18 +458,15 @@ def movement(window: pygame.Surface, maze: list[list[int]],
 
         if not converted:
 
-            types = [GhostType.INKY, GhostType.CLYDE, GhostType.BLINKY,
-                     GhostType.PINKY]
-            for index in range(len(ghosts)):
-                ghosts[index].reset(types[index], False)  # Reset attributes
+            for index in range(4):
+                ghosts[index].reset(False)  # Reset attributes
 
             converted = True
 
-        display_maze(window, maze, pacgums, pacgums['super'],
-                     pacgums['ghosts'], points)
+        display_maze(window, maze, pacgums, pacgums['super'], points)
         draw_pacman(window, pacman_idx, x, y)
         if cheat:
-            gate_points = cheat_mode(window, points)
+            gate_points = draw_cheat_gates(window, points)
 
         for i in range(len(ghosts)):
 

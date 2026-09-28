@@ -2,7 +2,7 @@ import pygame
 from sys import argv
 from configuration import Configuration
 from menu import create_menu, pause_game
-from game import movement, create_maze, draw_pacgums, move, get_score
+from game import update_game, create_maze, generate_pacgums, move, get_score
 from assets import GAME_IMAGES
 from time import time
 from ghost import Ghost, GhostType
@@ -72,7 +72,7 @@ def run_game(keys: dict[str, int], state: str) -> None:
                 x, y = (points["width"] // 2 - 48,
                         points["height"] // 2 - 48)
                 y = y - y % 48
-                pacgums = draw_pacgums(maze, points)
+                pacgums = generate_pacgums(maze, points)
                 total_paused_time = 0
                 start_time = time()
                 converted = False
@@ -112,7 +112,7 @@ def run_game(keys: dict[str, int], state: str) -> None:
 
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             y = y - y % 48
-            pacgums = draw_pacgums(maze, points)
+            pacgums = generate_pacgums(maze, points)
             total_paused_time = 0
             score = 0
             keys['lives'] = lives
@@ -121,10 +121,10 @@ def run_game(keys: dict[str, int], state: str) -> None:
         if state == "game":
             window.blit(GAME_IMAGES['bg'], (0, 0))
             x, y, running, state, pause_start, direction, \
-                converted = movement(window, maze, x, y, pacgums,
-                                     keys, start_time, points,
-                                     total_paused_time, converted,
-                                     score, level, ghosts, cheat)
+                converted = update_game(window, maze, x, y, pacgums,
+                                        keys, start_time, points,
+                                        total_paused_time, converted,
+                                        score, level, ghosts, cheat)
 
             if direction != -1:
                 x, y = move(x, y, speed)
