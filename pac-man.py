@@ -10,6 +10,21 @@ from name_parser import input_name
 
 
 def run_game(keys: dict[str, int], state: str) -> None:
+    """Run the main game loop.
+
+    Cycles through the states — main menu, game, pause, collision,
+    next level, and name input — calling the matching function each
+    frame and updating state, position and timers from what it
+    returns. When the run ends with a name to input, shows the name
+    input screen and recursively starts a fresh game.
+
+    Args:
+        keys: Game settings (lives, points, seed, level_max_time).
+            `keys['lives']` is updated in place as lives are lost or
+            reset.
+        state: Initial state. Immediately overwritten with "main",
+            so the value passed in has no effect.
+    """
 
     pygame.init()
     window = pygame.display.set_mode((1920, 1080), pygame.RESIZABLE)
@@ -139,6 +154,12 @@ def run_game(keys: dict[str, int], state: str) -> None:
 
 
 def main() -> None:
+    """Entry point: load the config and start the game.
+
+    Expects the config file's name as the only command-line argument
+    (usage: `python3 pac-man.py config.json`). Prints a usage message
+    and returns without starting the game if it's missing or wrong.
+    """
 
     if len(argv) != 2 or (len(argv) == 2 and argv[1] != "config.json"):
         print("Usage: $> python3 pac-man.py config.json")
