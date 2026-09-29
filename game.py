@@ -430,8 +430,8 @@ def update_game(window: pygame.Surface, maze: list[list[int]],
         current_time = count_time(start_time, time())
         remaining = config['level_max_time'] - current_time + paused_time
         if remaining == 0:
-            running = False
-            return x, y, running, state, pause_start_time, direction, converted
+            state = 'time out'
+            # return x, y, running, state, pause_start_time, direction, converted
 
         time_text = font.render(f'Time\n {remaining}', True,
                                 (38, 26, 18))
@@ -531,9 +531,6 @@ def update_game(window: pygame.Surface, maze: list[list[int]],
 
             if not pacgums['total_pacgums']:
                 state = "next level"
-
-            if not config['lives']:
-                state = "game over"
 
             keys = pygame.key.get_pressed()
 

@@ -56,8 +56,11 @@ def run_game(keys: dict[str, int], state: str) -> None:
                                                           running, idx, points,
                                                           pause_start)
             total_paused_time += paused_time
-        elif state == "collision" or state == "next level":
+        elif state in ['collision', 'next level']:
+
             death_time = pygame.time.get_ticks()
+            if state == 'collision':
+                start_time += 2
 
             x, y = (points["width"] // 2) - 48, (points["height"] // 2) - 48
             y = y - y % 48
