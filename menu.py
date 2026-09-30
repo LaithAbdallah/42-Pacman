@@ -1,7 +1,8 @@
 import pygame
-import sys, os
+import sys
+import os
 if getattr(sys, "frozen", False):
-    os.chdir(sys._MEIPASS)
+    os.chdir(getattr(sys, "_MEIPASS"))
 from assets import MENU_IMAGES
 from commentjson import load, JSONLibraryException
 from time import time

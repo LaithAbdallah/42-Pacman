@@ -6,9 +6,10 @@ the state shared by the functions below. Directions are numbered
 """
 import pygame
 from mazegenerator import MazeGenerator
-import sys, os
+import sys
+import os
 if getattr(sys, "frozen", False):
-    os.chdir(sys._MEIPASS)
+    os.chdir(getattr(sys, "_MEIPASS"))
 from assets import GAME_IMAGES, FONT
 from typing import Any
 from time import time
@@ -435,7 +436,6 @@ def update_game(window: pygame.Surface, maze: list[list[int]],
         if remaining == 0:
             state = 'time out'
             config['lives'] = 1
-            # return x, y, running, state, pause_start_time, direction, converted
 
         time_text = font.render(f'Time\n {remaining}', True,
                                 (38, 26, 18))

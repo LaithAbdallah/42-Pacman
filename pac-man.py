@@ -1,11 +1,12 @@
 import pygame
 from sys import argv
-import sys, os
+import sys
+import os
 from configuration import Configuration
 from menu import create_menu, pause_game
 from game import update_game, create_maze, generate_pacgums, move, get_score
 if getattr(sys, "frozen", False):
-    os.chdir(sys._MEIPASS)
+    os.chdir(getattr(sys, "_MEIPASS"))
 from assets import GAME_IMAGES
 from time import time
 from ghost import Ghost, GhostType
@@ -173,7 +174,7 @@ def main() -> None:
         print("Usage: $> python3 pac-man.py [config.json]")
         return
 
-    config_path = argv[1] if len(argv) == 2 else "config.json"
+    # config_path = argv[1] if len(argv) == 2 else "config.json"
 
     Configuration.load_config()
     run_game(Configuration.specs, "main")

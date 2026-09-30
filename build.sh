@@ -6,3 +6,5 @@ pyinstaller --name Pacman --noconfirm \
   --add-data "config.json:." \
   --add-data "highscores.json:." \
   pac-man.py
+
+cp README.md dist/Pacman/
