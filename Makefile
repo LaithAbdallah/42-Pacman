@@ -25,7 +25,8 @@ clean:
 	@rm -rf */__pycache__
 	@rm -rf .mypy_cache
 	@rm -rf ./venv
-	@rm -rf dist build
+	@rm -rf dist build Pacman.spec
+
 lint: install
 	@$(PYTHON) -m flake8 . --exclude=venv
 	@$(PYTHON) -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
