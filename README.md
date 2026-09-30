@@ -158,3 +158,5 @@ This project was built by a two-person team (naldibis, labdalla) using Git
 for version control, with iterative commits addressing one feature or fix
 at a time (menu, cheat mode, ghost pathing, input validation, scoring, then
 linting/type-checking passes with `flake8` and `mypy` at the end).
+
+To check project progression timeline [Click Here](project_managment/)
