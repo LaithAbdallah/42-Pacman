@@ -482,7 +482,7 @@ def update_game(window: pygame.Surface, maze: list[list[int]],
         available = get_available_cells(maze)
 
         if x % 48 == 0 and y % 48 == 0:
-            row = (y - height) // 48
+            row = (y - height + 48) // 48
             column = (x - width) // 48
             idx = row * 28 + column
             direction = auto_move(direction, idx, available)
@@ -586,7 +586,7 @@ def update_game(window: pygame.Surface, maze: list[list[int]],
                                                  points['height'] // 2 - 100))
                     else:
                         over_text = font.render("Game Over :( ",
-                                                True, (242, 221, 176))
+                                                True, (255, 0, 0))
                         window.blit(over_text, (points['width'] // 2 - 300,
                                                 points['height'] // 2 - 100))
                 elif is_super and not ghost.is_dead:
