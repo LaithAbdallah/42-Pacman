@@ -170,13 +170,13 @@ def main() -> None:
     and returns without starting the game if it's missing or wrong.
     """
 
-    if len(argv) > 2:
+    if len(argv) != 2:
         print("Usage: $> python3 pac-man.py [config.json]")
         return
 
-    # config_path = argv[1] if len(argv) == 2 else "config.json"
+    config_path = argv[1]
 
-    Configuration.load_config()
+    Configuration.load_config(config_path)
     run_game(Configuration.specs, "main")
 
 

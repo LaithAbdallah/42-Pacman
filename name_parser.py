@@ -106,8 +106,10 @@ def input_name(window: pygame.Surface, points: dict[str, int],
     font = pygame.font.Font(FONT, 80)
     text_font = pygame.font.Font(FONT, 42)
     error_font = pygame.font.Font(FONT, 15)
-    name_input = text_font.render(f"""   You {win_loss}\nEnter Your Name""",
+    name_input = text_font.render(f"   You {win_loss}\nEnter Your Name",
                                   True, (183, 215, 194))
+    score_txt = text_font.render(f"Score: {get_score()}", True,
+                                 (183, 215, 194))
     skip_input = text_font.render('Press ESC to skip', True, (95, 215, 215))
 
     pygame.key.start_text_input()
@@ -117,6 +119,7 @@ def input_name(window: pygame.Surface, points: dict[str, int],
         window.blit(GAME_IMAGES["blur"])
         window.blit(MENU_IMAGES["input_img"], point)
         window.blit(name_input, (point[0] + 250, point[1] - 100))
+        window.blit(score_txt, (point[0] + 350, point[1] - 150))
         window.blit(skip_input, (point[0] + 700, point[1] + 650))
 
         for event in pygame.event.get():

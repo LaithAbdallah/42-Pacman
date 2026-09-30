@@ -24,7 +24,7 @@ class Configuration:
     }
 
     @classmethod
-    def load_config(cls) -> None:
+    def load_config(cls, file_name: str) -> None:
         """Load settings from config.json into `specs`.
 
         Reads config.json from the current working directory. Keys are
@@ -35,7 +35,7 @@ class Configuration:
 
         data = dict()
         try:
-            with open('config.json', 'r') as file:
+            with open(file_name, 'r') as file:
                 data = load(file)
         except FileNotFoundError:
             print("Config file doesn't exist. Clamping to safe defaults.")
