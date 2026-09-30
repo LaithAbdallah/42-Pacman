@@ -1,0 +1,21 @@
+PACMAN - INSTRUCTIONS
+=====================
+
+HOW TO RUN
+----------
+Linux:    ./pacman
+Windows:  double-click pacman.exe
+
+CONFIGURATION
+-------------
+You can change the game settings by editing the configuration file
+located inside the "_internal" folder, next to the game executable:
+
+    _internal/config.json
+
+Open it with any text editor, change the values, save, and restart
+the game.
+
+SAVED DATA
+----------
+Player names and scores are saved in: [_internal/highscores.json]

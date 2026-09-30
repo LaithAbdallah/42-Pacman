@@ -8,3 +8,4 @@ pyinstaller --name Pacman --noconfirm \
   pac-man.py
 
 cp README.md dist/Pacman/
+cp instructions.txt dist/Pacman/
