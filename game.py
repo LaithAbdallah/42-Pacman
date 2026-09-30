@@ -431,6 +431,7 @@ def update_game(window: pygame.Surface, maze: list[list[int]],
         remaining = config['level_max_time'] - current_time + paused_time
         if remaining == 0:
             state = 'time out'
+            config['lives'] = 1
             # return x, y, running, state, pause_start_time, direction, converted
 
         time_text = font.render(f'Time\n {remaining}', True,
@@ -570,7 +571,7 @@ def update_game(window: pygame.Surface, maze: list[list[int]],
 
             collided = ghost.check_collision((x, y), width, height)
 
-            if collided:
+            if collided or state == "time out":
 
                 if invincible and cheat and not is_super:
                     continue
