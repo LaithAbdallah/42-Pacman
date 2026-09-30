@@ -1,8 +1,11 @@
 import pygame
 from sys import argv
+import sys, os
 from configuration import Configuration
 from menu import create_menu, pause_game
 from game import update_game, create_maze, generate_pacgums, move, get_score
+if getattr(sys, "frozen", False):
+    os.chdir(sys._MEIPASS)
 from assets import GAME_IMAGES
 from time import time
 from ghost import Ghost, GhostType
@@ -166,9 +169,11 @@ def main() -> None:
     and returns without starting the game if it's missing or wrong.
     """
 
-    if len(argv) != 2 or (len(argv) == 2 and argv[1] != "config.json"):
-        print("Usage: $> python3 pac-man.py config.json")
+    if len(argv) > 2:
+        print("Usage: $> python3 pac-man.py [config.json]")
         return
+
+    config_path = argv[1] if len(argv) == 2 else "config.json"
 
     Configuration.load_config()
     run_game(Configuration.specs, "main")
