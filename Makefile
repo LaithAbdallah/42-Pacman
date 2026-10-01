@@ -10,7 +10,7 @@ build:
 	./build.sh
 
 install: venv
-	@$(PIP) install -q pygame-ce commentjson flake8 mypy pydantic
+	@$(PIP) install -q pygame-ce commentjson pydantic
 	@$(PIP) install -q mazegenerator-2.1.0-py3-none-any.whl
 
 
@@ -27,11 +27,13 @@ clean:
 	@rm -rf ./venv
 	@rm -rf dist build Pacman.spec
 
-lint: install
+lint: venv
+	@$(PIP) install -q flake8 mypy
 	@$(PYTHON) -m flake8 . --exclude=venv
 	@$(PYTHON) -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-lint-strict: install
+lint-strict: venv
+	@$(PIP) install -q flake8 mypy
 	@$(PYTHON) -m flake8 . --exclude=venv
 	@$(PYTHON) -m mypy . --strict
 

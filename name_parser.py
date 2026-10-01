@@ -1,10 +1,6 @@
 from pydantic import (BaseModel, Field,  model_validator,
                       ValidationError, ConfigDict)
 import pygame
-import sys
-import os
-if getattr(sys, "frozen", False):
-    os.chdir(getattr(sys, "_MEIPASS"))
 from assets import MENU_IMAGES, GAME_IMAGES, FONT
 from game import get_score
 from commentjson import load, dump, JSONLibraryException

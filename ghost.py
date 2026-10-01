@@ -1,9 +1,5 @@
 import pygame
 from mazegenerator import MazeGenerator
-import sys
-import os
-if getattr(sys, "frozen", False):
-    os.chdir(getattr(sys, "_MEIPASS"))
 from assets import GAME_IMAGES
 from enum import Enum
 from random import randint

@@ -6,10 +6,6 @@ the state shared by the functions below. Directions are numbered
 """
 import pygame
 from mazegenerator import MazeGenerator
-import sys
-import os
-if getattr(sys, "frozen", False):
-    os.chdir(getattr(sys, "_MEIPASS"))
 from assets import GAME_IMAGES, FONT
 from typing import Any
 from time import time

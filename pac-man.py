@@ -1,12 +1,9 @@
 import pygame
-from sys import argv
 import sys
 import os
 from configuration import Configuration
 from menu import create_menu, pause_game
 from game import update_game, create_maze, generate_pacgums, move, get_score
-if getattr(sys, "frozen", False):
-    os.chdir(getattr(sys, "_MEIPASS"))
 from assets import GAME_IMAGES
 from time import time
 from ghost import Ghost, GhostType
@@ -155,6 +152,7 @@ def run_game(keys: dict[str, int], state: str) -> None:
 
     if state == 'input':
 
+        keys["lives"] = lives
         input_name(window, points, win_loss)
         state = "main"
         run_game(keys, state)
@@ -163,22 +161,63 @@ def run_game(keys: dict[str, int], state: str) -> None:
 
 
 def main() -> None:
-    """Entry point: load the config and start the game.
+    """Entry point: find the config file and start the game.
 
-    Expects the config file's name as the only command-line argument
-    (usage: `python3 pac-man.py config.json`). Prints a usage message
-    and returns without starting the game if it's missing or wrong.
+    When running as a frozen executable, looks for JSON files next to
+    the executable: expects exactly one besides highscores.json and
+    uses it as the config. highscores.json must also be present.
+    Prints an error and returns if either check fails.
+
+    When running as a script, expects the config file's path as the
+    only command-line argument (usage:
+    `python3 pac-man.py [config.json]`). Prints a usage message and
+    returns if it's missing.
     """
 
-    if len(argv) != 2:
-        print("Usage: $> python3 pac-man.py [config.json]")
-        return
+    config_path = ''
 
-    config_path = argv[1]
+    if getattr(sys, "frozen", False):
+
+        import glob
+
+        path = os.path.dirname(sys.executable)
+        print(path)
+        json_files = glob.glob(f'{path}/*.json')
+
+        if f'{path}/highscores.json' in json_files:
+            json_files.remove(f'{path}/highscores.json')
+
+        else:
+            print('highscores.json file doesn\'t exist.\n'
+                  'Make sure to have one.')
+            return
+
+        if len(json_files) == 1:
+            config_path = json_files[0]
+
+        elif not len(json_files):
+            print('Config file doesn\'t exist.\n'
+                  'Make sure to have one.')
+            return
+
+        else:
+            print('More than two json files detected.\nMake sure'
+                  ' to only have \'highscores.json\' and your config file.')
+            return
+
+    else:
+
+        if len(sys.argv) != 2:
+            print("Usage: $> python3 pac-man.py [config.json]")
+            return
+        config_path = sys.argv[1]
 
     Configuration.load_config(config_path)
     run_game(Configuration.specs, "main")
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print('\nProgram terminated.')
