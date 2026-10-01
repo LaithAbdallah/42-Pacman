@@ -1,6 +1,6 @@
 import pygame
 from assets import MENU_IMAGES
-from commentjson import load, JSONLibraryException
+from json import load, JSONDecodeError
 from time import time
 from typing import Any
 from game import count_time, get_score
@@ -128,7 +128,7 @@ def display_highscores(window: pygame.Surface) -> None:
             data = load(file)
     except FileNotFoundError:
         print("highscores.json file doesn't exist. Make sure to have one.")
-    except JSONLibraryException:
+    except JSONDecodeError:
         print("Wrong JSON format in highscores.json. Make sure to fix it.")
 
     for key, value in data.items():

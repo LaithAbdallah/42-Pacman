@@ -1,4 +1,4 @@
-from commentjson import load, JSONLibraryException
+from json import loads, JSONDecodeError
 
 
 class Configuration:
@@ -19,7 +19,6 @@ class Configuration:
         "points_per_pacgum": 10,
         "points_per_super_pacgum": 50,
         "points_per_ghost": 200,
-        "seed": 42,
         "level_max_time": 150
     }
 
@@ -33,22 +32,51 @@ class Configuration:
         message is printed and the default values are used.
         """
 
-        data = dict()
+        data = ''
+        config = dict()
+
         try:
             with open(file_name, 'r') as file:
-                data = load(file)
+
+                lines = file.readlines()
+                for i in range(len(lines)):
+
+                    line = lines[i].strip(' \n')
+
+                    if '#' in line:
+
+                        if line[0] == '#':
+                            continue
+
+                        line = lines[i].split('#')[0]
+
+                    data += line.lower()
+
+                config = loads(data)
+
         except FileNotFoundError:
             print("Config file doesn't exist. Clamping to safe defaults.")
-        except JSONLibraryException:
+            return
+        except JSONDecodeError:
             print("Wrong JSON format in config.json."
                   " Clamping to safe defaults.")
+            return
 
-        for key, value in data.items():
+        for key in cls.specs.keys():
 
             try:
+                value = config[key]
 
                 if type(value) is int:
-                    cls.specs[key.lower()] = value
+
+                    if value > 0:
+                        cls.specs[key] = value
+
+                    else:
+                        print(f'{key} value is too low, using default')
+
+                else:
+                    print(f'Invalid type for {key} value. Should be int')
 
             except KeyError:
-                pass
+                print(f'Missing {key} pair in config file, using default.')

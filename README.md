@@ -76,7 +76,6 @@ safe hardcoded default in `Configuration.specs`:
 | `points_per_pacgum`       | 10      | Score gained per regular pac-gum           |
 | `points_per_super_pacgum` | 50      | Score gained per super pac-gum             |
 | `points_per_ghost`        | 200     | Score gained for eating a scared ghost     |
-| `seed`                    | 42      | Seed used for the first maze generation    |
 | `level_max_time`          | 90      | Seconds allowed to clear a level           |
 
 If `config.json` is missing or malformed, the game prints a warning and

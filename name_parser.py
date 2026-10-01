@@ -3,7 +3,7 @@ from pydantic import (BaseModel, Field,  model_validator,
 import pygame
 from assets import MENU_IMAGES, GAME_IMAGES, FONT
 from game import get_score
-from commentjson import load, dump, JSONLibraryException
+from json import load, dump, JSONDecodeError
 
 
 class Name(BaseModel):
@@ -64,7 +64,7 @@ def save_score(player: Name) -> None:
 
     except FileNotFoundError:
         print('highscores.json file doesn\'t exist. Make sure to have one.')
-    except JSONLibraryException:
+    except JSONDecodeError:
         print('Wrong JSON format in highscores.json. Make sure to fix it.')
 
 

@@ -10,7 +10,7 @@ build:
 	./build.sh
 
 install: venv
-	@$(PIP) install -q pygame-ce commentjson pydantic
+	@$(PIP) install -q pygame-ce pydantic
 	@$(PIP) install -q mazegenerator-2.1.0-py3-none-any.whl
 
 
@@ -37,4 +37,4 @@ lint-strict: venv
 	@$(PYTHON) -m flake8 . --exclude=venv
 	@$(PYTHON) -m mypy . --strict
 
-.PHONY: venv install run debug clean lint lint-strict
+.PHONY: venv build install run debug clean lint lint-strict
