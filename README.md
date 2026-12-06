@@ -2,6 +2,10 @@
 
 # 42-Pacman
 
+| Gameplay | Highscore name entry |
+|----------|----------------------|
+| ![Gameplay](docs/gifs/gameplay.gif) | ![Entering a highscore name](docs/gifs/name-input.gif) |
+
 ## Description
 
 42-Pacman is a full recreation of the classic Pac-Man arcade game, built from
@@ -29,7 +33,7 @@ wheel:
 make install
 ```
 
-This installs `pygame-ce`, `commentjson`, `flake8`, `mypy`, `pydantic`, and
+This installs `pygame-ce`, `flake8`, `mypy`, `pydantic`, and
 `mazegenerator` into `./venv`.
 
 ### Running the game
@@ -58,7 +62,6 @@ make clean   # remove venv, caches and __pycache__
 - [pygame tutorial](https://www.youtube.com/playlist?list=PLzMcBGfZo4-lp3jAExUCewBfMx3UZFkh5)
 - [Pac-Man arcade game — original rules and ghost behavior](https://en.wikipedia.org/wiki/Pac-Man)
 - [Pydantic documentation](https://docs.pydantic.dev/) — used for validating player name input
-- [commentjson](https://pypi.org/project/commentjson/) — used for the JSON-with-comments config loader
 
 **AI usage:** AI was used to generate maze images, ghosts,
 menu and pause images, help with docstrings and to draft/structure this
@@ -66,9 +69,9 @@ README's sections from the project's existing source code.
 
 ## Configuration
 
-Gameplay is tuned through `config.json`, parsed with `commentjson` so
-comments can be added if needed. Any key omitted or invalid falls back to a
-safe hardcoded default in `Configuration.specs`:
+Gameplay is tuned through `config.json`, which is parsed as plain JSON. Any
+key omitted or invalid falls back to a safe hardcoded default in
+`Configuration.specs`:
 
 | Key                       | Default | Meaning                                   |
 |---------------------------|---------|--------------------------------------------|
@@ -123,7 +126,7 @@ frame, the current state decides whether to render the menu, advance
 gameplay, or handle scoring/pausing, and `pygame.display.update()` is called
 once per iteration.
 
-During `game` state, `game.py::movement()` is the core loop: it reads
+During `game` state, `src/game.py::movement()` is the core loop: it reads
 keyboard input, moves Pac-Man on a 48px grid, consumes pac-gums/super
 pac-gums, checks ghost collisions, updates the HUD (score, level, timer,
 lives), and progresses the level once all pac-gums are eaten or ends the run
@@ -132,24 +135,54 @@ event, fired every 160ms) and independently recompute their path with
 `update_path()` based on per-ghost chase intervals, so each ghost feels like
 it reacts at a different pace.
 
+## Project Structure
+
+```
+42-Pacman/
+├── assets/
+│   ├── game/                  # in-game sprites and backgrounds
+│   ├── menu/                  # menu and pause images
+│   ├── __init__.py
+│   └── assets_loader.py
+├── docs/
+│   ├── gifs/                  # README gameplay gifs
+│   ├── Actual_Progress.pdf
+│   └── Project Progression.pdf
+├── src/
+│   ├── __init__.py
+│   ├── configuration.py
+│   ├── game.py
+│   ├── ghost.py
+│   ├── menu.py
+│   └── name_parser.py
+├── build.sh
+├── config.json
+├── highscores.json
+├── Makefile
+├── mazegenerator-2.1.0-py3-none-any.whl
+├── pac-man.py
+├── README.md
+└── requirements.txt
+```
+
 ## General Software Architecture
 
-| Module              | Responsibility                                                        |
-|----------------------|------------------------------------------------------------------------|
-| `pac-man.py`         | Entry point; owns the main game-state loop and top-level state machine |
-| `configuration.py`   | Loads/validates `config.json` into a `Configuration` class             |
-| `game.py`            | Maze rendering, pac-gum logic, scoring, Pac-Man movement, HUD, cheat mode |
-| `ghost.py`           | `Ghost` class and `GhostType` enum: positioning, pathfinding, collision, respawn |
-| `menu.py`            | Main menu, controls screen, pause menu, highscore display              |
-| `name_parser.py`     | `Name` pydantic model for validated player-name input and highscore saving |
+| Module                    | Responsibility                                                        |
+|---------------------------|------------------------------------------------------------------------|
+| `pac-man.py`              | Entry point; owns the main game-state loop and top-level state machine |
+| `src/configuration.py`    | Loads/validates `config.json` into a `Configuration` class             |
+| `src/game.py`             | Maze rendering, pac-gum logic, scoring, Pac-Man movement, HUD, cheat mode |
+| `src/ghost.py`            | `Ghost` class and `GhostType` enum: positioning, pathfinding, collision, respawn |
+| `src/menu.py`             | Main menu, controls screen, pause menu, highscore display              |
+| `src/name_parser.py`      | `Name` pydantic model for validated player name input and highscore saving |
 | `assets/assets_loader.py` | Loads and exposes all sprite/menu/background images as `MENU_IMAGES`/`GAME_IMAGES` dicts |
 | `config.json` / `highscores.json` | Runtime configuration and persisted scores |
 
 Modules communicate mainly through plain function calls and shared
 dictionaries (`points`, `pacgums`, `keys`) rather than a shared game-object
-model, keeping `pac-man.py` as the single orchestrator while `game.py` and
-`ghost.py` each own one clear concern (player-side logic vs. ghost-side
-logic).
+model, keeping `pac-man.py` as the single orchestrator while `src/game.py`
+and `src/ghost.py` each own one clear concern (player-side logic vs.
+ghost-side logic).
 
 ## Project Management
 
@@ -158,4 +191,6 @@ for version control, with iterative commits addressing one feature or fix
 at a time (menu, cheat mode, ghost pathing, input validation, scoring, then
 linting/type-checking passes with `flake8` and `mypy` at the end).
 
-To check project progression timeline [Click Here](project_managment/)
+To check project progression timeline [Click Here](docs/Project%20Progression.pdf)
+
+To check the actual progress [Click Here](docs/Actual_Progress.pdf)
