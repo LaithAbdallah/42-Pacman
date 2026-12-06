@@ -3,7 +3,7 @@ from assets import MENU_IMAGES
 from json import load, JSONDecodeError
 from time import time
 from typing import Any
-from game import count_time, get_score
+from src.game import count_time, get_score
 
 
 def create_menu(window: pygame.Surface, state: str,

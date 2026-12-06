@@ -1,13 +1,13 @@
 import pygame
 import sys
 import os
-from configuration import Configuration
-from menu import create_menu, pause_game
-from game import update_game, create_maze, generate_pacgums, move, get_score
-from assets import GAME_IMAGES
 from time import time
-from ghost import Ghost, GhostType
-from name_parser import input_name
+from assets import GAME_IMAGES
+from src import (
+    Configuration, create_menu, pause_game, update_game,
+    create_maze, generate_pacgums, move, get_score,
+    Ghost, GhostType, input_name
+)
 
 
 def run_game(keys: dict[str, int], state: str) -> None:

@@ -2,7 +2,7 @@ from pydantic import (BaseModel, Field,  model_validator,
                       ValidationError, ConfigDict)
 import pygame
 from assets import MENU_IMAGES, GAME_IMAGES, FONT
-from game import get_score
+from src.game import get_score
 from json import load, dump, JSONDecodeError
 
 

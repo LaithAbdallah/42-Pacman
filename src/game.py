@@ -9,7 +9,7 @@ from mazegenerator import MazeGenerator
 from assets import GAME_IMAGES, FONT
 from typing import Any
 from time import time
-from ghost import Ghost, MOVE_GHOST
+from src.ghost import Ghost, MOVE_GHOST
 from random import randint
 
 
